@@ -8,17 +8,20 @@ import Chip from "@mui/material/Chip";
 
 import { useDispatch, useSelector } from "react-redux";
 import { RootState } from "../../app/store";
+import { ink, lamp } from "../../../renderer/app/tokens";
 import { stopSound } from "../soundboards/soundboardPlaybackSlice";
 
 const SoundProgress = styled(LinearProgress)({
   height: 32,
-  borderRadius: 16,
+  borderRadius: 6,
+  backgroundColor: ink.raised,
   position: "absolute",
   left: 0,
   right: 0,
   top: 0,
   bottom: 0,
   "& .MuiLinearProgress-bar": {
+    backgroundColor: lamp.goWashHigh,
     transition: "transform 1s linear",
   },
 });
@@ -45,7 +48,7 @@ export function SoundboardPlayer({ onSoundboardStop }: SoundboardPlayerProps) {
   }
 
   return (
-    <Stack direction="row" gap={1} pb={1} overflow="auto">
+    <Stack direction="row" gap={1} pb={1.25} overflow="auto">
       {sounds.map((sound) => (
         <Box sx={{ position: "relative" }} key={sound.id}>
           <SoundProgress
@@ -54,6 +57,12 @@ export function SoundboardPlayer({ onSoundboardStop }: SoundboardPlayerProps) {
           />
           <Chip
             label={sound.title}
+            sx={{
+              bgcolor: "transparent",
+              color: ink.text,
+              border: `1px solid ${ink.ruleStrong}`,
+              borderRadius: "6px",
+            }}
             onDelete={() => handleSoundboardStop(sound.id)}
           />
         </Box>

@@ -75,6 +75,17 @@ export const playlistsSlice = createSlice({
         state.tracks[track.id] = track;
       }
     },
+    /** Put a removed track back where it was, for Undo */
+    restoreTrack: (
+      state,
+      action: PayloadAction<{ track: Track; playlistId: string; index: number }>
+    ) => {
+      const { track, playlistId, index } = action.payload;
+      const playlist = state.playlists.byId[playlistId];
+      if (!playlist) return;
+      playlist.tracks.splice(index, 0, track.id);
+      state.tracks[track.id] = track;
+    },
     removeTrack: (
       state,
       action: PayloadAction<{ trackId: string; playlistId: string }>
@@ -128,6 +139,7 @@ export const {
   addTrack,
   addTracks,
   removeTrack,
+  restoreTrack,
   editTrack,
   moveTrack,
 } = playlistsSlice.actions;

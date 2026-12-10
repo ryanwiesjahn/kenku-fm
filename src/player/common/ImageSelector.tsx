@@ -1,167 +1,124 @@
-import React, { useCallback, useState } from "react";
+import React, { useCallback } from "react";
 
+import ImageIcon from "@mui/icons-material/ImageRounded";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
-import FormGroup from "@mui/material/FormGroup";
-import IconButton from "@mui/material/IconButton";
-import ImageList from "@mui/material/ImageList";
-import ImageListItem from "@mui/material/ImageListItem";
-import Input from "@mui/material/Input";
-import InputLabel from "@mui/material/InputLabel";
-import styled from "@mui/material/styles/styled";
-import ToggleButton from "@mui/material/ToggleButton";
-import ToggleButtonGroup from "@mui/material/ToggleButtonGroup";
+import ButtonBase from "@mui/material/ButtonBase";
+import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 
-
 import { encodeFilePath, getDropURL } from "../../renderer/common/drop";
-import { backgrounds } from "../backgrounds";
+import { ink, runningLight } from "../../renderer/app/tokens";
+import { backgrounds, isBackground } from "../backgrounds";
 import useFileDrop, { FileInfo } from "./useFileDrop";
-
-const ImageListButton = styled("img")({
-  userSelect: "none",
-  objectFit: "cover",
-  width: "100%",
-  height: "100%",
-  borderRadius: "16px",
-});
 
 type ImageSelectorProps = {
   value: string;
   onChange: (value: string) => void;
 };
 
+/** A cover: one of the built-in images, or a file or URL of your own */
 export function ImageSelector({ value, onChange }: ImageSelectorProps) {
-  const hasCustomImage = value.startsWith("file") || value.startsWith("http");
-  const [imageType, setImageType] = useState(
-    hasCustomImage ? "custom" : "default"
+  const custom = isBackground(value) ? "" : value;
+
+  const onDrop = useCallback(
+    (files: FileInfo[]) => {
+      if (files[0]) onChange(encodeFilePath(files[0].path));
+    },
+    [onChange],
   );
-
-  const onDrop = useCallback((acceptedFiles: FileInfo[]) => {
-    const file = acceptedFiles[0];
-    if (file) {
-      onChange(encodeFilePath(file.path));
-    }
-  }, []);
-
   const { rootProps, inputProps, isDragging } = useFileDrop({
     onDrop,
     accept: "image/*",
     multiple: false,
   });
 
-  function handleURLChange(event: React.ChangeEvent<HTMLInputElement>) {
-    onChange(event.target.value);
-  }
-
-  function handleURLDrop(event: React.DragEvent<HTMLInputElement>) {
-    event.preventDefault();
-    const url = getDropURL(event.dataTransfer);
-    if (url) {
-      onChange(url);
-    }
-  }
-
-  const imageSelector = (
-    <ImageList variant="masonry" cols={3} gap={8} sx={{ m: 0 }}>
-      {Object.entries(backgrounds).map(([key, src]) => (
-        <ImageListItem key={key}>
-          <ImageListButton src={src} alt={key} loading="lazy" />
-          <IconButton
-            aria-label={key}
-            sx={{
-              position: "absolute",
-              top: 0,
-              left: 0,
-              width: "100%",
-              height: "100%",
-              borderRadius: "16px",
-              borderStyle: value === key ? "solid" : "none",
-              borderWidth: "2px",
-              borderColor: "primary.main",
-            }}
-            onClick={() => onChange(key)}
-          />
-        </ImageListItem>
-      ))}
-    </ImageList>
-  );
-
-  const imageImporter = (
-    <Box my={2}>
-      <Input
-        autoFocus
-        margin="dense"
-        id="url"
-        aria-label="source"
-        placeholder="Enter a URL or select an image below"
-        fullWidth
-        autoComplete="off"
-        value={value}
-        onChange={handleURLChange}
-        onDrop={handleURLDrop}
-      />
-      <Button
-        sx={{
-          p: 2,
-          borderStyle: "dashed",
-          my: 1,
-        }}
-        variant="outlined"
-        fullWidth
-        {...rootProps}
-      >
-        <input {...inputProps} />
-        {isDragging ? (
-          <Typography variant="caption">Drop the image here...</Typography>
-        ) : (
-          <Typography variant="caption">
-            Drag and drop or click to select an image
-          </Typography>
-        )}
-      </Button>
-      {hasCustomImage && <ImageListButton src={value} alt="preview" />}
-    </Box>
-  );
-
   return (
-    <FormGroup sx={{ my: 1 }}>
-      <InputLabel id="bg-image" shrink>
-        Background Image
-      </InputLabel>
-      <ToggleButtonGroup
-        color="primary"
-        value={imageType}
-        exclusive
-        fullWidth
-        size="small"
-        onChange={(_, value) => {
-          if (value) {
-            onChange("");
-            setImageType(value);
-          }
-        }}
-        aria-labelledby="bg-image"
+    <Box sx={{ display: "flex", flexDirection: "column", gap: 1.5 }}>
+      <Typography
+        id="cover-label"
+        variant="body2"
+        sx={{ color: ink.textSecondary, fontWeight: 500 }}
       >
-        <ToggleButton value="default">Default</ToggleButton>
-        <ToggleButton value="custom">Custom</ToggleButton>
-      </ToggleButtonGroup>
+        Cover
+      </Typography>
       <Box
+        role="radiogroup"
+        aria-labelledby="cover-label"
         sx={{
-          maxWidth: 500,
-          width: "100%",
-          height: "200px",
-          bgcolor: "rgba(0, 0, 0, 0.16)",
-          borderRadius: "16px",
-          p: 1,
-          pr: 0,
-          mt: 1,
+          display: "grid",
+          gridTemplateColumns: "repeat(auto-fill, minmax(64px, 1fr))",
+          gap: 1,
+          maxHeight: 156,
+          overflowY: "auto",
+          p: "2px",
         }}
       >
-        <Box sx={{ overflowY: "scroll", height: "100%" }}>
-          {imageType === "default" ? imageSelector : imageImporter}
-        </Box>
+        {Object.entries(backgrounds).map(([key, src]) => {
+          const selected = value === key;
+          return (
+            <ButtonBase
+              key={key}
+              role="radio"
+              aria-checked={selected}
+              aria-label={key}
+              onClick={() => onChange(key)}
+              sx={{
+                aspectRatio: "1",
+                borderRadius: "4px",
+                overflow: "hidden",
+                outline: selected ? `2px solid ${ink.text}` : "none",
+                outlineOffset: 1,
+                "&.Mui-focusVisible": { outline: `2px solid ${runningLight}` },
+              }}
+            >
+              <Box
+                component="img"
+                src={src}
+                alt=""
+                loading="lazy"
+                sx={{ width: "100%", height: "100%", objectFit: "cover" }}
+              />
+            </ButtonBase>
+          );
+        })}
       </Box>
-    </FormGroup>
+      <Box sx={{ display: "flex", gap: 1, alignItems: "flex-start" }}>
+        {custom && (
+          <Box
+            component="img"
+            src={custom}
+            alt=""
+            sx={{ width: 40, height: 40, borderRadius: "4px", objectFit: "cover", flexShrink: 0 }}
+          />
+        )}
+        <TextField
+          size="small"
+          fullWidth
+          label="Or your own image"
+          placeholder="Paste an image URL"
+          autoComplete="off"
+          value={custom}
+          onChange={(event) => onChange(event.target.value)}
+          onDrop={(event: React.DragEvent<HTMLDivElement>) => {
+            const url = getDropURL(event.dataTransfer);
+            if (url) {
+              event.preventDefault();
+              onChange(url);
+            }
+          }}
+          slotProps={{ inputLabel: { shrink: true } }}
+        />
+        <Button
+          variant="outlined"
+          startIcon={<ImageIcon />}
+          sx={{ flexShrink: 0, height: 40 }}
+          {...rootProps}
+        >
+          <input {...inputProps} />
+          {isDragging ? "Drop it" : "Choose image"}
+        </Button>
+      </Box>
+    </Box>
   );
 }

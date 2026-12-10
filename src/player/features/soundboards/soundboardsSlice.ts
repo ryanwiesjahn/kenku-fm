@@ -79,6 +79,21 @@ export const soundboardsSlice = createSlice({
         state.sounds[sound.id] = sound;
       }
     },
+    /** Put a removed sound back where it was, for Undo */
+    restoreSound: (
+      state,
+      action: PayloadAction<{
+        sound: Sound;
+        soundboardId: string;
+        index: number;
+      }>
+    ) => {
+      const { sound, soundboardId, index } = action.payload;
+      const soundboard = state.soundboards.byId[soundboardId];
+      if (!soundboard) return;
+      soundboard.sounds.splice(index, 0, sound.id);
+      state.sounds[sound.id] = sound;
+    },
     removeSound: (
       state,
       action: PayloadAction<{ soundId: string; soundboardId: string }>
@@ -132,6 +147,7 @@ export const {
   addSound,
   addSounds,
   removeSound,
+  restoreSound,
   editSound,
   moveSound,
 } = soundboardsSlice.actions;

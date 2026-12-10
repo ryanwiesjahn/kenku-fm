@@ -14,12 +14,12 @@ img {
   height: 10px;
 }
 ::-webkit-scrollbar:hover {
-  background-color: rgba(255, 255, 255, 0.09);
+  background-color: rgba(232, 236, 243, 0.05);
 }
 
 ::-webkit-scrollbar-thumb {
-  background-color: rgba(255, 255, 255, 0.5);
-  border-radius: 16px;
+  background-color: rgba(169, 179, 199, 0.35);
+  border-radius: 6px;
   background-clip: padding-box;
   border: 2px solid transparent;
 }
@@ -31,7 +31,7 @@ img {
   min-width: 10px;
 }
 ::-webkit-scrollbar-thumb:active {
-  background-color: rgba(255, 255, 255, 0.61);
+  background-color: rgba(169, 179, 199, 0.6);
 }
 
 .hide-scrollbar::-webkit-scrollbar-thumb {

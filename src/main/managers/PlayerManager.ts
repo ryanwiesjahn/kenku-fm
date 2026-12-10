@@ -26,6 +26,8 @@ export class PlayerManager {
     ipcMain.on("PLAYER_STOP_REMOTE", this._handleStopRemote);
     ipcMain.on("PLAYER_SET_TRANSITION", this._handleSetTransition);
     ipcMain.on("PLAYER_GET_TRANSITION", this._handleGetTransition);
+    ipcMain.on("PLAYER_NAVIGATE", this._handleNavigate);
+    ipcMain.on("PLAYER_LOCATION", this._handleLocation);
   }
 
   destroy() {
@@ -36,6 +38,8 @@ export class PlayerManager {
     ipcMain.off("PLAYER_STOP_REMOTE", this._handleStopRemote);
     ipcMain.off("PLAYER_SET_TRANSITION", this._handleSetTransition);
     ipcMain.off("PLAYER_GET_TRANSITION", this._handleGetTransition);
+    ipcMain.off("PLAYER_NAVIGATE", this._handleNavigate);
+    ipcMain.off("PLAYER_LOCATION", this._handleLocation);
     this.stopRemote();
   }
 
@@ -112,6 +116,18 @@ export class PlayerManager {
 
   _handleGetTransition = (event: Electron.IpcMainEvent) => {
     event.returnValue = this.transition;
+  };
+
+  // The sidebar lives in the shell window and the pages in the player view,
+  // so page changes go through here in both directions
+  _handleNavigate = (_: Electron.IpcMainEvent, path: string) => {
+    this.getView()?.send("PLAYER_NAVIGATE", path);
+  };
+
+  _handleLocation = (_: Electron.IpcMainEvent, path: string) => {
+    for (const window of BrowserWindow.getAllWindows()) {
+      window.webContents.send("PLAYER_LOCATION", path);
+    }
   };
 
   _handleRegisterView = (_: Electron.IpcMainEvent, viewId: number) => {

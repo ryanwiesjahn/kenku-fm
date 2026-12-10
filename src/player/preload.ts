@@ -25,7 +25,8 @@ type Channel =
   | "PLAYER_REMOTE_SOUNDBOARD_PLAY"
   | "PLAYER_REMOTE_SOUNDBOARD_STOP"
   | "PLAYER_REMOTE_SOUNDBOARD_PLAYBACK_REQUEST"
-  | "PLAYER_TRANSITION";
+  | "PLAYER_TRANSITION"
+  | "PLAYER_NAVIGATE";
 
 const validChannels: Channel[] = [
   "PLAYER_REMOTE_PLAYLIST_GET_ALL_REQUEST",
@@ -45,6 +46,7 @@ const validChannels: Channel[] = [
   "PLAYER_REMOTE_SOUNDBOARD_STOP",
   "PLAYER_REMOTE_SOUNDBOARD_PLAYBACK_REQUEST",
   "PLAYER_TRANSITION",
+  "PLAYER_NAVIGATE",
 ];
 
 const api = {
@@ -70,6 +72,10 @@ const api = {
   },
   soundboardGetAllReply: (soundboards: SoundboardsReply) => {
     ipcRenderer.send("PLAYER_REMOTE_SOUNDBOARD_GET_ALL_REPLY", soundboards);
+  },
+  /** Tells the shell which page is showing, so its sidebar can mark it */
+  setLocation: (path: string) => {
+    ipcRenderer.send("PLAYER_LOCATION", path);
   },
   getTransition: (): PlaylistTransition => {
     return ipcRenderer.sendSync("PLAYER_GET_TRANSITION");

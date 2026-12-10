@@ -1,19 +1,19 @@
 import React, { useEffect, useMemo } from "react";
+import Box from "@mui/material/Box";
 import Stack from "@mui/material/Stack";
 
 import { RootState } from "../../app/store";
 import { useSelector, useDispatch } from "react-redux";
 import {
-  addTab,
   decreaseTabPlayingMedia,
   editTab,
   increaseTabPlayingMedia,
-  removeTab,
-  selectTab,
 } from "./tabsSlice";
 
-import { URLBar } from "./URLBar";
-import { TabBar } from "./TabBar";
+import { PageBar } from "./PageBar";
+import { closePage, openPage } from "./pages";
+import { WindowControls } from "../../common/WindowControls";
+import { showWindowControls } from "../../common/showWindowControls";
 import { getBounds } from "./getBounds";
 import {
   decreasePlayingMedia,
@@ -132,41 +132,19 @@ export function Tabs() {
         dispatch(decreaseTabPlayingMedia(viewId));
       }
     });
-    window.kenku.on("BROWSER_VIEW_NEW_TAB", async (args) => {
-      const url = args[0] ?? "";
-      const bounds = getBounds();
-      const id = await window.kenku.createBrowserView(
-        url,
-        bounds.x,
-        bounds.y,
-        bounds.width,
-        bounds.height,
-      );
-      dispatch(
-        addTab({
-          id,
-          url,
-          title: "New Tab",
-          icon: "",
-          playingMedia: 0,
-          muted: false,
-        }),
-      );
-      dispatch(selectTab(id));
+    window.kenku.on("BROWSER_VIEW_NEW_TAB", (args) => {
+      openPage(dispatch, { url: args[0] ?? "" });
     });
-    window.kenku.on("BROWSER_VIEW_CLOSE_TAB", async () => {
-      const tabId = tabs.selectedTab;
-      // Don't close the kenku player tab
-      if (tabId && tabId !== player.tab.id) {
-        const tabIds = tabs.tabs.allIds;
-        // Find previous tab so we can select when closing the tab
-        const prevTabIndex = tabIds.indexOf(tabId) - 1;
-        const prevTabId = tabIds[prevTabIndex] || player.tab.id; // If there's no previous use the kenku player tab
-
-        // Remove tab and select previous
-        dispatch(removeTab(tabId));
-        window.kenku.removeBrowserView(tabId);
-        dispatch(selectTab(prevTabId));
+    window.kenku.on("BROWSER_VIEW_CLOSE_TAB", () => {
+      const id = tabs.selectedTab;
+      // The player can't be closed
+      if (id && id !== player.tab.id) {
+        closePage(dispatch, {
+          id,
+          pageIds: tabs.tabs.allIds,
+          selectedId: id,
+          playerId: player.tab.id,
+        });
       }
     });
 
@@ -198,16 +176,31 @@ export function Tabs() {
     dispatch(editTab({ id: tabs.selectedTab, url }));
   }
 
+  const showBar = !isPlayer && Boolean(selectedTab);
+
+  // The player fills the window to the top; a web page gets its bar above it.
+  // Without the macOS title bar, the window controls need a strip of their own.
   return (
     <Stack sx={{ flexGrow: 1, minWidth: 0 }} id="controls">
-      <TabBar />
-      {settings.urlBarEnabled && !isPlayer && (
-        <URLBar
-          viewId={selectedTab?.id || -1}
-          url={selectedTab?.url || ""}
-          onURLChange={handleURLChange}
-          disabled={!Boolean(selectedTab)}
-        />
+      {(showBar || showWindowControls) && (
+        <Stack
+          direction="row"
+          alignItems="center"
+          onDoubleClick={(e) =>
+            e.target === e.currentTarget && window.kenku.toggleMaximize()
+          }
+          sx={{
+            WebkitAppRegion: "drag",
+            "& button, & input, & form": { WebkitAppRegion: "no-drag" },
+          }}
+        >
+          <Box sx={{ flex: 1, minWidth: 0 }}>
+            {showBar && selectedTab && (
+              <PageBar page={selectedTab} onURLChange={handleURLChange} />
+            )}
+          </Box>
+          {showWindowControls && <WindowControls />}
+        </Stack>
       )}
     </Stack>
   );

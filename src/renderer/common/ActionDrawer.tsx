@@ -1,16 +1,20 @@
-import React, { useRef, useState } from "react";
+import React, { useRef } from "react";
 import Box from "@mui/material/Box";
 import Drawer from "@mui/material/Drawer";
 import IconButton from "@mui/material/IconButton";
 import SettingsIcon from "@mui/icons-material/SettingsRounded";
-import { Toolbar, Stack, Typography, Link } from "@mui/material";
-import { OutputListItems } from "../features/output/OutputListItems";
+import CloseIcon from "@mui/icons-material/CloseRounded";
+import { Toolbar, Stack } from "@mui/material";
+import { OutputPicker } from "../features/output/OutputPicker";
 import { InputListItems } from "../features/input/InputListItems";
-import { BookmarkListItems } from "../features/bookmarks/BookmarkListItems";
-import { Settings } from "../features/settings/Settings";
+import { KenkuNav } from "../features/nav/KenkuNav";
+import { WebNav } from "../features/nav/WebNav";
+import { usePlayerView } from "../features/player/usePlayerView";
+import { closeSettings, openSettings } from "../app/uiSlice";
+import { ink } from "../app/tokens";
 
 import { RootState } from "../app/store";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 
 import icon from "../../assets/icon.svg";
 import { useHideScrollbar } from "./useHideScrollbar";
@@ -20,8 +24,9 @@ export const drawerWidth = 240;
 
 export function ActionDrawer() {
   const settings = useSelector((state: RootState) => state.settings);
-  const connection = useSelector((state: RootState) => state.connection);
-  const [settingsOpen, setSettingsOpen] = useState(false);
+  const dispatch = useDispatch();
+  const settingsOpen = useSelector((state: RootState) => state.ui.settingsOpen);
+  usePlayerView();
 
   const scrollRef = useRef<HTMLDivElement>(null);
   const hideScrollbar = useHideScrollbar(scrollRef);
@@ -35,7 +40,9 @@ export function ActionDrawer() {
             boxSizing: "border-box",
             width: drawerWidth,
             border: "none",
-            bgcolor: "background.default",
+            // Its own surface, ruled off from the pages beside it
+            borderRight: `1px solid ${ink.rule}`,
+            bgcolor: ink.panel,
             overflowY: "initial",
           },
         }}
@@ -44,7 +51,7 @@ export function ActionDrawer() {
         <Toolbar
           sx={{
             justifyContent: showWindowControls ? "space-between" : "end",
-            bgcolor: "background.paper",
+            bgcolor: ink.panel,
             px: 1,
             WebkitAppRegion: "drag",
             minHeight: "52px",
@@ -61,36 +68,36 @@ export function ActionDrawer() {
             </Box>
           )}
           <IconButton
-            onClick={() => setSettingsOpen(true)}
-            sx={{ WebkitAppRegion: "no-drag" }}
+            onClick={() =>
+              dispatch(settingsOpen ? closeSettings() : openSettings())
+            }
+            aria-label={settingsOpen ? "Close settings" : "Settings"}
+            // Native tooltip: the views would cover a drawn one
+            title={settingsOpen ? "Close settings (Esc)" : "Settings"}
+            sx={{
+              WebkitAppRegion: "no-drag",
+              bgcolor: settingsOpen ? ink.raisedHigh : undefined,
+            }}
           >
-            <SettingsIcon />
+            {settingsOpen ? <CloseIcon /> : <SettingsIcon />}
           </IconButton>
-          <Settings
-            open={settingsOpen}
-            onClose={() => setSettingsOpen(false)}
-          />
         </Toolbar>
-        <Box sx={{ overflowY: "auto" }} ref={scrollRef} {...hideScrollbar}>
-          <Stack>
-            <BookmarkListItems />
-            {settings.externalInputsEnabled && <InputListItems />}
-            <OutputListItems />
-            {connection.status === "disconnected" && (
-              <Typography variant="caption" align="center" marginY={2}>
-                Connect{" "}
-                <Link
-                  component="button"
-                  variant="caption"
-                  onClick={() => setSettingsOpen(true)}
-                >
-                  Discord
-                </Link>{" "}
-                for more outputs
-              </Typography>
+        <Box
+          sx={{ overflowY: "auto", flex: 1 }}
+          ref={scrollRef}
+          {...hideScrollbar}
+        >
+          <Stack sx={{ pt: 1, pb: 2 }}>
+            <KenkuNav />
+            <WebNav />
+            {settings.externalInputsEnabled && (
+              <Box sx={{ mt: 1 }}>
+                <InputListItems />
+              </Box>
             )}
           </Stack>
         </Box>
+        <OutputPicker onOpenSettings={() => dispatch(openSettings())} />
       </Drawer>
     </Box>
   );

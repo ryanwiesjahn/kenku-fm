@@ -72,6 +72,11 @@ export interface PlaylistTransition {
    * 100 fades both at the same time, 0 fades out completely before fading in.
    */
   crossfade: number;
+  /**
+   * Fade the incoming track in on a track change.
+   * Off starts it at full volume while the outgoing track still fades out.
+   */
+  fadeInNewTrack: boolean;
   /** Fade when a track is selected or skipped to with next/previous */
   fadeOnManualChange: boolean;
   /** Fade into the next track when the current one ends */
@@ -83,6 +88,7 @@ export interface PlaylistTransition {
 export const defaultPlaylistTransition: PlaylistTransition = {
   fadeDuration: 1,
   crossfade: 100,
+  fadeInNewTrack: true,
   fadeOnManualChange: true,
   fadeOnNaturalChange: true,
   fadeOnPause: true,

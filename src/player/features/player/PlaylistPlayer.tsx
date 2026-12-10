@@ -18,7 +18,6 @@ import Previous from "@mui/icons-material/SkipPreviousRounded";
 import useMediaQuery from "@mui/material/useMediaQuery";
 
 import ButtonBase from "@mui/material/ButtonBase";
-import CircularProgress from "@mui/material/CircularProgress";
 import { useNavigate } from "react-router-dom";
 
 import { useDispatch, useSelector } from "react-redux";
@@ -31,53 +30,70 @@ import {
 } from "../playlists/playlistPlaybackSlice";
 import { Cover } from "../spotify/SpotifyCommon";
 import { PlayerControls, useNowPlaying, useTicker } from "./playerControls";
-import { enterSx } from "./incoming";
+import { enterSx, incomingRingSx } from "./incoming";
+import { BackButton } from "./BackButton";
+import { Lamp } from "../library/Lamp";
+import { useCurrentSource } from "../library/PlayProvider";
+import { easeOut, ink, lamp, runningLight } from "../../../renderer/app/tokens";
 
-const minWidthForLargeContext = 650;
+export const minWidthForLargeContext = 650;
+/** Below this the volume is dropped and Back shows only its title */
+const minWidthForFullBar = 900;
+
+const thumbFocus = {
+  boxShadow: "none",
+  outline: `2px solid ${runningLight}`,
+  outlineOffset: 2,
+};
 
 const TimeSlider = styled(Slider)({
-  color: "#fff",
-  height: 4,
-  padding: "8px 0",
-  "& .MuiSlider-thumb": {
-    width: 8,
-    height: 8,
-    "&:before": {
-      boxShadow: "0 2px 12px 0 rgba(0,0,0,0.4)",
-    },
-    "&:hover, &.Mui-focusVisible": {
-      boxShadow: "0px 0px 0px 8px rgb(255 255 255 / 16%)",
-    },
-    "&.Mui-active": {
-      width: 14,
-      height: 14,
-    },
-  },
-  "& .MuiSlider-rail": {
-    opacity: 0.28,
-  },
-});
-
-const VolumeSlider = styled(Slider)({
-  color: "#fff",
+  color: lamp.go,
   height: 4,
   padding: "8px 0",
   "& .MuiSlider-track": {
     border: "none",
   },
   "& .MuiSlider-thumb": {
+    width: 10,
+    height: 10,
+    backgroundColor: lamp.go,
+    transition: `width 150ms ${easeOut}, height 150ms ${easeOut}`,
+    "&:before": { boxShadow: "none" },
+    "&:hover": { boxShadow: "none" },
+    "&.Mui-focusVisible": thumbFocus,
+    "&.Mui-active": { width: 14, height: 14, boxShadow: "none" },
+  },
+  "& .MuiSlider-rail": {
+    opacity: 1,
+    backgroundColor: lamp.off,
+  },
+  "&.Mui-disabled": { color: lamp.off },
+});
+
+const VolumeSlider = styled(Slider)({
+  color: ink.text,
+  height: 4,
+  padding: "8px 0",
+  "& .MuiSlider-track": {
+    border: "none",
+  },
+  "& .MuiSlider-rail": {
+    opacity: 1,
+    backgroundColor: lamp.off,
+  },
+  "& .MuiSlider-thumb": {
     width: 12,
     height: 12,
-    backgroundColor: "#fff",
-    "&:hover, &.Mui-focusVisible, &.Mui-active": {
-      boxShadow: "0 4px 8px rgba(0,0,0,0.4)",
-    },
+    backgroundColor: ink.text,
+    "&:before": { boxShadow: "none" },
+    "&:hover, &.Mui-active": { boxShadow: "none" },
+    "&.Mui-focusVisible": thumbFocus,
   },
 });
 
 const TinyText = styled(Typography)({
-  fontSize: "0.7rem",
-  opacity: 0.38,
+  fontSize: "0.75rem",
+  color: ink.textSecondary,
   fontWeight: 500,
   letterSpacing: 0.2,
   minWidth: 36,
@@ -88,97 +104,107 @@ type PlaylistPlayerProps = {
   controls: PlayerControls;
 };
 
+/**
+ * What's on, playlist first: the playlist with its lamp as the headline,
+ * then the song and (for Spotify) its album. Artists are left out; at the
+ * table the playlist is what matters.
+ */
 function Title() {
   const navigate = useNavigate();
   const nowPlaying = useNowPlaying();
   // While switching, show what's coming rather than what's fading out
   const incoming = nowPlaying.incoming;
-  const title = incoming ? incoming.title : nowPlaying.title ?? "";
-  const subtitle = incoming
-    ? ["Starting", incoming.subtitle].filter(Boolean).join(" · ")
-    : nowPlaying.hasTrack
-      ? nowPlaying.subtitle ?? ""
-      : "";
   const artwork = incoming ? incoming.artwork : nowPlaying.artwork;
+
+  const current = useCurrentSource();
+  const playlistName = useSelector((state: RootState) => {
+    const source = current.source;
+    if (!source) return undefined;
+    if (source.type === "spotify") return source.name || undefined;
+    return state.playlists.playlists.byId[source.playlistId]?.title;
+  });
+
+  const empty = !incoming && !nowPlaying.hasTrack;
+  const headline = incoming
+    ? incoming.title
+    : (playlistName ?? nowPlaying.title ?? "");
+  // Without a known playlist the song is the headline, so don't repeat it
+  const song = incoming
+    ? incoming.subtitle
+    : playlistName
+      ? nowPlaying.title
+      : undefined;
+  const album = incoming ? undefined : nowPlaying.album;
+  const lampState = incoming ? "incoming" : nowPlaying.playing ? "live" : "paused";
   const showArtwork =
-    nowPlaying.source === "spotify" &&
-    (nowPlaying.hasTrack || Boolean(incoming));
+    nowPlaying.source === "spotify" && (nowPlaying.hasTrack || Boolean(incoming));
 
   const cover = showArtwork && (
-    <Box sx={{ position: "relative", flexShrink: 0 }}>
-      <Cover src={artwork} size={40} radius={0.75} />
-      {incoming && (
-        <Box
-          sx={{
-            position: "absolute",
-            inset: 0,
-            borderRadius: 0.75,
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            bgcolor: "rgba(30, 34, 49, 0.55)",
-          }}
-        >
-          <CircularProgress size={18} thickness={5} />
-        </Box>
-      )}
-    </Box>
+    <Cover
+      src={artwork}
+      size={48}
+      radius={1}
+      sx={incoming ? incomingRingSx : undefined}
+    />
   );
 
-  const text = (
-    // Keyed so each new title slides in
+  const text = empty ? (
+    <Typography variant="body2" sx={{ color: ink.textSecondary }} noWrap>
+      Nothing playing. Click a playlist to start it.
+    </Typography>
+  ) : (
+    // Keyed so each new headline slides in
     <Box
-      key={`${incoming ? "incoming" : "current"}-${title}`}
+      key={`${incoming ? "incoming" : "current"}-${headline}`}
       sx={{ minWidth: 0, flexGrow: 1, ...enterSx }}
     >
+      <Box sx={{ display: "flex", alignItems: "center", gap: 1, minWidth: 0 }}>
+        <Lamp state={lampState} size={8} />
+        <Typography
+          noWrap
+          sx={{
+            fontWeight: 700,
+            fontSize: "0.9375rem",
+            lineHeight: 1.3,
+            color: incoming ? lamp.start : ink.text,
+            transition: `color 150ms ${easeOut}`,
+          }}
+        >
+          {headline}
+        </Typography>
+      </Box>
       <Typography
         variant="body2"
-        sx={{
-          width: "100%",
-          color: incoming ? "primary.main" : undefined,
-          fontWeight: incoming ? 600 : undefined,
-        }}
-        noWrap
-      >
-        {title}
-      </Typography>
-      <Typography
-        variant="caption"
-        color="rgba(255, 255, 255, 0.8)"
         component="div"
-        sx={{
-          display: "flex",
-          alignItems: "center",
-          gap: 0.75,
-          minWidth: 0,
-        }}
+        noWrap
+        sx={{ pl: "16px", fontSize: "0.8125rem", lineHeight: 1.4, minWidth: 0 }}
       >
-        {incoming && !showArtwork && (
-          <CircularProgress size={10} thickness={6} sx={{ flexShrink: 0 }} />
+        {incoming && (
+          <Box component="span" sx={{ color: lamp.start, fontWeight: 500 }}>
+            Starting{song ? " · " : ""}
+          </Box>
         )}
-        <Box
-          component="span"
-          sx={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}
-        >
-          {subtitle}
-        </Box>
+        {song && (
+          <Box component="span" sx={{ color: ink.textSecondary, fontWeight: 500 }}>
+            {song}
+          </Box>
+        )}
+        {album && (
+          <Box component="span" sx={{ color: ink.textMuted }}>
+            {" · "}
+            {album}
+          </Box>
+        )}
       </Typography>
     </Box>
   );
 
   return (
-    <Box
-      aria-live="polite"
-      sx={{
-        display: "flex",
-        alignItems: "center",
-        minWidth: 0,
-      }}
-    >
+    <Box aria-live="polite" sx={{ display: "flex", alignItems: "center", minWidth: 0 }}>
       {nowPlaying.link && !incoming ? (
         <ButtonBase
           onClick={() => navigate(nowPlaying.link)}
-          aria-label={`${title}, open the playlist that's playing`}
+          aria-label={`${headline}${song ? `, ${song}` : ""}. Open the playlist`}
           sx={{
             display: "flex",
             alignItems: "center",
@@ -189,7 +215,9 @@ function Title() {
             borderRadius: 1,
             p: 0.5,
             m: -0.5,
-            "&:hover": { bgcolor: "rgba(255, 255, 255, 0.06)" },
+            transition: `background-color 150ms ${easeOut}`,
+            "&:hover": { bgcolor: ink.raised },
+            "&.Mui-focusVisible": { outline: `2px solid ${runningLight}` },
           }}
         >
           {cover}
@@ -269,11 +297,15 @@ function Controls({ controls }: PlaylistPlayerProps) {
         onClick={handlePlay}
         disabled={disabled}
         sx={{
-          bgcolor: "#fff",
-          color: "rgb(30, 34, 49)",
-          "&:hover": { bgcolor: "rgba(255, 255, 255, 0.85)" },
+          width: 40,
+          height: 40,
+          bgcolor: ink.text,
+          color: ink.ground,
+          transition: `background-color 150ms ${easeOut}`,
+          "&:hover": { bgcolor: "#fff" },
           "&.Mui-disabled": {
-            bgcolor: "rgba(255, 255, 255, 0.12)",
+            bgcolor: ink.raisedHigh,
+            color: ink.textMuted,
           },
         }}
       >
@@ -339,7 +371,11 @@ function Volume() {
         aria-label={muted ? "unmute" : "mute"}
         onClick={handleMute}
       >
-        {muted ? <VolumeOff fontSize="small" /> : <VolumeDown fontSize="small" />}
+        {muted ? (
+          <VolumeOff fontSize="small" />
+        ) : (
+          <VolumeDown fontSize="small" />
+        )}
       </IconButton>
       <VolumeSlider
         aria-label="Volume"
@@ -400,34 +436,39 @@ function Time({ controls }: PlaylistPlayerProps) {
 
 export function PlaylistPlayer({ controls }: PlaylistPlayerProps) {
   const large = useMediaQuery(`(min-width: ${minWidthForLargeContext}px)`);
+  const full = useMediaQuery(`(min-width: ${minWidthForFullBar}px)`);
 
-  const center = (
-    <Stack sx={{ minWidth: 0 }}>
-      <Controls controls={controls} />
+  const now = (
+    <Stack sx={{ minWidth: 0 }} gap={0.5}>
+      <Title />
       <Time controls={controls} />
     </Stack>
   );
 
   if (large) {
-    // Song on the left, controls and progress centered, volume on the right
+    // Song with its seek bar, transport, Back, then volume
     return (
       <Box
         sx={{
           display: "grid",
-          gridTemplateColumns: "minmax(0, 1fr) min(560px, 46%) minmax(0, 1fr)",
+          // Every column but the song sizes to its content, so the gap is the
+          // only space between sections and they all sit the same distance apart
+          gridTemplateColumns: full
+            ? "minmax(0, 1fr) auto auto auto"
+            : "minmax(0, 1fr) auto auto",
           alignItems: "center",
-          columnGap: 3,
+          columnGap: 4,
         }}
       >
-        <Title />
-        {center}
-        <Volume />
+        {now}
+        <Controls controls={controls} />
+        <BackButton showCaption={full} />
+        {full && <Volume />}
       </Box>
     );
   } else {
     return (
-      <Stack gap={0.5}>
-        {center}
+      <Stack gap={1}>
         <Box
           sx={{
             display: "grid",
@@ -436,9 +477,10 @@ export function PlaylistPlayer({ controls }: PlaylistPlayerProps) {
             columnGap: 2,
           }}
         >
-          <Title />
-          <Volume />
+          <Controls controls={controls} />
+          <BackButton showCaption={false} />
         </Box>
+        {now}
       </Stack>
     );
   }

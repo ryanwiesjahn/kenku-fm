@@ -3,6 +3,7 @@ import playlistsReducer from "../features/playlists/playlistsSlice";
 import soundboardsReducer from "../features/soundboards/soundboardsSlice";
 import playlsitPlaybackReducer from "../features/playlists/playlistPlaybackSlice";
 import soundboardPlaybackReducer from "../features/soundboards/soundboardPlaybackSlice";
+import sessionsReducer from "../features/session/sessionsSlice";
 
 import {
   persistStore,
@@ -28,16 +29,19 @@ const rootReducer = combineReducers({
   soundboards: soundboardsReducer,
   playlistPlayback: persistReducer(
     playbackPersistConfig,
-    playlsitPlaybackReducer
+    playlsitPlaybackReducer,
   ),
   soundboardPlayback: soundboardPlaybackReducer,
+  sessions: sessionsReducer,
 });
 
 const persistConfig = {
   key: "player",
   version: 1,
   storage,
-  whitelist: ["playlists", "soundboards"],
+  // Setlists from the cue-list home stay persisted, though nothing shows
+  // them now, so saved data is never dropped
+  whitelist: ["playlists", "soundboards", "sessions"],
 };
 
 const persistedReducer = persistReducer(persistConfig, rootReducer);

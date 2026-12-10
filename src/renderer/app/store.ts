@@ -6,6 +6,7 @@ import bookmarksReducer from "../features/bookmarks/bookmarksSlice";
 import tabsReducer from "../features/tabs/tabsSlice";
 import playerReducer from "../features/player/playerSlice";
 import inputReducer from "../features/input/inputSlice";
+import uiReducer from "./uiSlice";
 
 import {
   persistStore,
@@ -30,6 +31,7 @@ const rootReducer = combineReducers({
   tabs: tabsReducer,
   player: playerReducer,
   input: inputReducer,
+  ui: uiReducer,
 });
 
 const migrations: any = {
@@ -81,11 +83,21 @@ const migrations: any = {
       },
     };
   },
+  // Add the choice to only fade out on a track change
+  7: (state: RootState): RootState => {
+    return {
+      ...state,
+      settings: {
+        ...state.settings,
+        fadeInNewTrack: defaultPlaylistTransition.fadeInNewTrack,
+      },
+    };
+  },
 };
 
 const persistConfig = {
   key: "root",
-  version: 6,
+  version: 7,
   storage,
   whitelist: ["bookmarks", "settings"],
   migrate: createMigrate(migrations, { debug: false }),

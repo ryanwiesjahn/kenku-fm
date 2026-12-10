@@ -17,9 +17,10 @@ import { Playlists } from "../features/playlists/Playlists";
 import { Playlist } from "../features/playlists/Playlist";
 
 import "../../renderer/app/App.css";
-import { Home } from "../features/home/Home";
-import { Soundboards } from "../features/soundboards/Soundboards";
-import { Soundboard } from "../features/soundboards/Soundboard";
+import { LibraryHome } from "../features/library/LibraryHome";
+import { PlayProvider } from "../features/library/PlayProvider";
+import { ShellNavigation } from "./ShellNavigation";
+import { Effects } from "../features/soundboards/Effects";
 import { useSoundboardPlayback } from "../features/soundboards/useSoundboardPlayback";
 import { SoundboardRemote } from "../features/soundboards/SoundboardRemote";
 import { SoundboardPlaybackSync } from "../features/soundboards/SoundboardPlaybackSync";
@@ -33,7 +34,7 @@ const WallPaper = styled("div")({
   top: 0,
   left: 0,
   overflow: "hidden",
-  background: "#1e2231",
+  background: "#0E1420",
   zIndex: -1,
 });
 
@@ -67,18 +68,14 @@ function AppContent({ onError }: { onError: (message: string) => void }) {
   const controls = usePlayerControls(playlist);
 
   return (
-    <>
+    <PlayProvider onPlayTrack={playlist.play} onError={onError}>
       <WallPaper />
+      <ShellNavigation />
       <Routes>
-        <Route
-          path="/"
-          element={
-            <Home onPlayTrack={playlist.play} onPlaySound={soundboard.play} />
-          }
-        />
+        <Route path="/" element={<LibraryHome />} />
         <Route
           path="playlists"
-          element={<Playlists onPlay={playlist.play} />}
+          element={<Playlists />}
         />
         <Route
           path="playlists/:playlistId"
@@ -87,13 +84,11 @@ function AppContent({ onError }: { onError: (message: string) => void }) {
         <Route path="spotify/*" element={<Spotify onError={onError} />} />
         <Route
           path="soundboards"
-          element={<Soundboards onPlay={soundboard.play} />}
+          element={<Effects onPlay={soundboard.play} onStop={soundboard.stop} />}
         />
         <Route
           path="soundboards/:soundboardId"
-          element={
-            <Soundboard onPlay={soundboard.play} onStop={soundboard.stop} />
-          }
+          element={<Effects onPlay={soundboard.play} onStop={soundboard.stop} />}
         />
       </Routes>
       <Player controls={controls} onSoundboardStop={soundboard.stop} />
@@ -107,6 +102,6 @@ function AppContent({ onError }: { onError: (message: string) => void }) {
       <PlaylistTransitionSync />
       <SoundboardRemote onPlay={soundboard.play} onStop={soundboard.stop} />
       <SoundboardPlaybackSync onSync={soundboard.sync} />
-    </>
+    </PlayProvider>
   );
 }

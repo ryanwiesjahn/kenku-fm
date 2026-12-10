@@ -1,14 +1,16 @@
 import React, { useCallback } from "react";
 
+import AudioFile from "@mui/icons-material/AudioFileRounded";
+import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
+import Link from "@mui/material/Link";
 import TextField from "@mui/material/TextField";
-import Typography from "@mui/material/Typography";
-import { Link } from "@mui/material";
 
+import { ink } from "../../renderer/app/tokens";
 import {
-  getDropURL,
-  encodeFilePath,
   cleanFileName,
+  encodeFilePath,
+  getDropURL,
 } from "../../renderer/common/drop";
 import useFileDrop, { FileInfo } from "./useFileDrop";
 
@@ -16,34 +18,28 @@ type AudioSelectorProps = {
   value: string;
   onChange: (value: string) => void;
   onFileName: (name: string) => void;
+  autoFocus?: boolean;
 };
 
-const formats = ["mp3", "flac", "wav", "ogg", "mp4", "3gp", "webm", "mpeg"];
+const formats = ["mp3", "flac", "wav", "ogg", "mp4", "3gp", "webm", "mpeg", "m4a", "aac", "opus"];
 
+/** Where a sound or track comes from: a file on disk or a URL */
 export function AudioSelector({
   value,
   onChange,
   onFileName,
+  autoFocus,
 }: AudioSelectorProps) {
-  function handleURLChange(event: React.ChangeEvent<HTMLInputElement>) {
-    onChange(event.target.value);
-  }
-
-  function handleURLDrop(event: React.DragEvent<HTMLInputElement>) {
-    event.preventDefault();
-    const url = getDropURL(event.dataTransfer);
-    if (url) {
-      onChange(url);
-    }
-  }
-
-  const onDrop = useCallback((acceptedFiles: FileInfo[]) => {
-    const file = acceptedFiles[0];
-    if (file) {
-      onChange(encodeFilePath(file.path));
-      onFileName(cleanFileName(file.name));
-    }
-  }, []);
+  const onDrop = useCallback(
+    (files: FileInfo[]) => {
+      const file = files[0];
+      if (file) {
+        onChange(encodeFilePath(file.path));
+        onFileName(cleanFileName(file.name));
+      }
+    },
+    [onChange, onFileName],
+  );
 
   const { rootProps, inputProps, isDragging } = useFileDrop({
     onDrop,
@@ -51,62 +47,59 @@ export function AudioSelector({
     multiple: false,
   });
 
+  function handleURLDrop(event: React.DragEvent<HTMLInputElement>) {
+    event.preventDefault();
+    const url = getDropURL(event.dataTransfer);
+    if (url) onChange(url);
+  }
+
   const warning =
     value && !formats.some((format) => value.toLowerCase().endsWith(format));
 
   return (
-    <>
+    <Box sx={{ display: "flex", alignItems: "flex-start", gap: 1 }}>
       <TextField
-        autoFocus
-        margin="dense"
-        id="url"
-        label="Source"
-        placeholder="Enter a URL or select a track below"
+        autoFocus={autoFocus}
+        label="File or URL"
+        placeholder="Choose a file, drop one here or paste a URL"
+        size="small"
         fullWidth
-        variant="standard"
         autoComplete="off"
-        InputLabelProps={{
-          shrink: true,
-        }}
+        spellCheck={false}
         value={value}
-        onChange={handleURLChange}
+        onChange={(event) => onChange(event.target.value)}
         onDrop={handleURLDrop}
         color={warning ? "warning" : undefined}
+        slotProps={{ inputLabel: { shrink: true } }}
         helperText={
           warning ? (
             <>
-              Unable to verify audio format, this file may not be supported. See{" "}
+              This may not be a format Kenku FM can play.{" "}
               <Link
                 href="https://www.kenku.fm/docs/using-kenku-player"
                 target="_blank"
                 rel="noopener noreferrer"
+                sx={{ color: "inherit" }}
               >
-                here
-              </Link>{" "}
-              for more information.
+                Supported formats
+              </Link>
             </>
           ) : undefined
         }
       />
       <Button
-        sx={{
-          p: 2,
-          borderStyle: "dashed",
-          my: 1,
-        }}
         variant="outlined"
-        fullWidth
+        startIcon={<AudioFile />}
         {...rootProps}
+        sx={{
+          flexShrink: 0,
+          height: 40,
+          ...(isDragging && { borderColor: ink.textMuted, bgcolor: "rgba(232, 236, 243, 0.06)" }),
+        }}
       >
         <input {...inputProps} />
-        {isDragging ? (
-          <Typography variant="caption">Drop the track here...</Typography>
-        ) : (
-          <Typography variant="caption">
-            Drag and drop or click to select a track
-          </Typography>
-        )}
+        {isDragging ? "Drop it" : "Choose file"}
       </Button>
-    </>
+    </Box>
   );
 }

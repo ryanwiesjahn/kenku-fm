@@ -8,14 +8,14 @@ import Button from "@mui/material/Button";
 import CircularProgress from "@mui/material/CircularProgress";
 import IconButton from "@mui/material/IconButton";
 import Link from "@mui/material/Link";
-import Paper from "@mui/material/Paper";
 import Stack from "@mui/material/Stack";
 import TextField from "@mui/material/TextField";
 import Tooltip from "@mui/material/Tooltip";
 import Typography from "@mui/material/Typography";
 
-import { SpotifyPage } from "./SpotifyCommon";
-import { SpotifyLibrary } from "./SpotifyLibrary";
+import { ink } from "../../../renderer/app/tokens";
+import { Page, PageHeader } from "../../common/page";
+import { SpotifyAccount } from "./SpotifyAccount";
 import { SpotifyPlaylistPage } from "./SpotifyPlaylistPage";
 import { useSpotify } from "./SpotifyProvider";
 
@@ -24,9 +24,10 @@ export function Spotify({ onError }: { onError: (message: string) => void }) {
 
   if (loggedIn === undefined) {
     return (
-      <SpotifyPage title="Spotify">
-        <CircularProgress sx={{ display: "block", mx: "auto", mt: 8 }} />
-      </SpotifyPage>
+      <Page>
+        <PageHeader title="Spotify" />
+        <CircularProgress size={24} sx={{ display: "block", mt: 6 }} />
+      </Page>
     );
   }
 
@@ -36,8 +37,7 @@ export function Spotify({ onError }: { onError: (message: string) => void }) {
 
   return (
     <Routes>
-      <Route index element={<SpotifyLibrary />} />
-      <Route path="folder/:folderId" element={<SpotifyLibrary />} />
+      <Route index element={<SpotifyAccount />} />
       <Route path="playlist/:playlistId" element={<SpotifyPlaylistPage />} />
     </Routes>
   );
@@ -53,7 +53,8 @@ function CopyField({ value }: { value: string }) {
         mt: 1,
         pl: 1.5,
         borderRadius: 1,
-        bgcolor: "rgba(0, 0, 0, 0.25)",
+        border: `1px solid ${ink.rule}`,
+        bgcolor: ink.panel,
         fontFamily: "monospace",
         fontSize: "0.875rem",
       }}
@@ -96,8 +97,8 @@ function Step({
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          bgcolor: "rgba(187, 153, 255, 0.16)",
-          color: "primary.main",
+          border: `1px solid ${ink.ruleStrong}`,
+          color: ink.textSecondary,
           fontWeight: 600,
           fontSize: "0.875rem",
         }}
@@ -131,12 +132,13 @@ function SpotifyLogin({ onError }: { onError: (message: string) => void }) {
   }
 
   return (
-    <SpotifyPage title="Spotify">
-      <Paper sx={{ p: 4, maxWidth: 640 }}>
-        <Typography variant="h5" component="h2">
+    <Page>
+      <PageHeader title="Spotify" />
+      <Box sx={{ maxWidth: 640, pt: 3 }}>
+        <Typography component="h2" sx={{ fontWeight: 600, fontSize: "1.25rem" }}>
           Play your Spotify playlists in Kenku FM
         </Typography>
-        <Typography color="text.secondary" sx={{ mt: 1, mb: 3 }}>
+        <Typography sx={{ color: ink.textSecondary, mt: 1, mb: 3 }}>
           Spotify plays through Kenku FM like any other audio, so your table
           hears it too. Playback needs Spotify Premium.
         </Typography>
@@ -180,14 +182,14 @@ function SpotifyLogin({ onError }: { onError: (message: string) => void }) {
                 type="submit"
                 variant="contained"
                 disabled={!clientId.trim() || loading}
-                sx={{ flexShrink: 0, color: "#1e2231" }}
+                sx={{ flexShrink: 0 }}
               >
                 {loading ? "Waiting for Spotify…" : "Log in"}
               </Button>
             </Stack>
           </Step>
         </Stack>
-      </Paper>
-    </SpotifyPage>
+      </Box>
+    </Page>
   );
 }

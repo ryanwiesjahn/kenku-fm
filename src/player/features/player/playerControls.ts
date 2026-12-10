@@ -76,15 +76,20 @@ export type NowPlaying = {
   title?: string;
   /** Artists for Spotify, the playlist for Kenku */
   subtitle?: string;
+  /** Spotify only: the song's album */
+  album?: string;
   artwork?: string;
-  /** The Spotify playlist page, when playing one */
+  /** The page of the playlist that's playing */
   link?: string;
   playing: boolean;
   /** Seconds */
   duration: number;
   /** Seconds */
   getProgress: () => number;
-  /** What's being switched to, until it starts playing */
+  /**
+   * What's being switched to, until it starts playing: the playlist as the
+   * title, then the track or how it starts
+   */
   incoming?: { title: string; subtitle?: string; artwork?: string };
 };
 
@@ -95,13 +100,13 @@ export function useNowPlaying(): NowPlaying {
     const id = state.playlistPlayback.incoming?.trackId;
     const track = id ? state.playlists.tracks[id] : undefined;
     const playlistId = state.playlistPlayback.queue?.playlistId;
+    const playlist = playlistId
+      ? state.playlists.playlists.byId[playlistId]?.title
+      : undefined;
     return track
-      ? {
-          title: track.title,
-          subtitle: playlistId
-            ? state.playlists.playlists.byId[playlistId]?.title
-            : undefined,
-        }
+      ? playlist
+        ? { title: playlist, subtitle: track.title }
+        : { title: track.title }
       : undefined;
   }, shallowIncoming);
   const localPlaylistTitle = useSelector((state: RootState) =>
@@ -122,6 +127,7 @@ export function useNowPlaying(): NowPlaying {
       hasTrack: Boolean(track),
       title: track?.name,
       subtitle: track?.artists.map((artist) => artist.name).join(", "),
+      album: track?.album?.name || undefined,
       artwork: track ? trackImage(track) : undefined,
       link: playlistId ? `/spotify/playlist/${playlistId}` : undefined,
       playing: spotify.playing,
@@ -137,6 +143,7 @@ export function useNowPlaying(): NowPlaying {
     hasTrack: Boolean(local.playback),
     title: local.track?.title,
     subtitle: localPlaylistTitle,
+    link: local.queue ? `/playlists/${local.queue.playlistId}` : undefined,
     playing: local.playing,
     duration: local.playback?.duration ?? 0,
     getProgress: () => local.playback?.progress ?? 0,
