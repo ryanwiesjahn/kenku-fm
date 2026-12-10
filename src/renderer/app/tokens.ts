@@ -34,6 +34,7 @@ export const lamp = {
   standbyWashHigh: "rgba(242, 177, 52, 0.18)",
   /** Stop and errors */
   stop: "#F0656A",
+  stopWash: "rgba(240, 101, 106, 0.12)",
   /** An unlit lamp */
   off: "#2A3448",
 } as const;
@@ -55,3 +56,9 @@ export const easeOut = "cubic-bezier(0.16, 1, 0.3, 1)";
  * window. The player bar grows past it only when it must wrap.
  */
 export const bottomBarHeight = 88;
+
+/** A menu item that deletes or removes something: set apart in the lamp's red */
+export const destructiveMenuItem = {
+  color: lamp.stop,
+  "&:hover, &.Mui-focusVisible": { backgroundColor: lamp.stopWash },
+} as const;

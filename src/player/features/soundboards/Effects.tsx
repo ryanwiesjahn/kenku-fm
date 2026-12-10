@@ -15,12 +15,13 @@ import Button from "@mui/material/Button";
 import ButtonBase from "@mui/material/ButtonBase";
 import IconButton from "@mui/material/IconButton";
 import Menu from "@mui/material/Menu";
+import Divider from "@mui/material/Divider";
 import MenuItem from "@mui/material/MenuItem";
 import Snackbar from "@mui/material/Snackbar";
 import Tooltip from "@mui/material/Tooltip";
 import Typography from "@mui/material/Typography";
 
-import { easeOut, ink, lamp } from "../../../renderer/app/tokens";
+import { destructiveMenuItem, easeOut, ink, lamp } from "../../../renderer/app/tokens";
 import { RootState } from "../../app/store";
 import { getRandomBackground } from "../../backgrounds";
 import { AudioFile, Directories } from "../../common/audioFiles";
@@ -583,7 +584,8 @@ function Board({
         <MenuItem onClick={act(() => navigator.clipboard.writeText(board.id))}>
           Copy ID
         </MenuItem>
-        <MenuItem onClick={act(() => onDelete(board))} sx={{ color: lamp.stop }}>
+        <Divider />
+        <MenuItem onClick={act(() => onDelete(board))} sx={destructiveMenuItem}>
           Delete soundboard…
         </MenuItem>
       </Menu>

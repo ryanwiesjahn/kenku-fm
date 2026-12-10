@@ -12,11 +12,12 @@ import Button from "@mui/material/Button";
 import ButtonBase from "@mui/material/ButtonBase";
 import IconButton from "@mui/material/IconButton";
 import Menu from "@mui/material/Menu";
+import Divider from "@mui/material/Divider";
 import MenuItem from "@mui/material/MenuItem";
 import Snackbar from "@mui/material/Snackbar";
 import Typography from "@mui/material/Typography";
 
-import { easeOut, ink, lamp } from "../../../renderer/app/tokens";
+import { destructiveMenuItem, easeOut, ink } from "../../../renderer/app/tokens";
 import { RootState } from "../../app/store";
 import { Directories } from "../../common/audioFiles";
 import {
@@ -348,7 +349,7 @@ function TrackRow({
       >
         {track.title}
       </Typography>
-      <Box sx={{ pointerEvents: "none" }}>
+      <Box sx={{ display: "flex", alignItems: "center", pointerEvents: "none" }}>
         {state !== "idle" && (
           <Box component="span" sx={{ ...statusSx, color: STATE_COLOR[state] }}>
             {STATE_LABEL[state]}
@@ -379,7 +380,8 @@ function TrackRow({
         <MenuItem onClick={act(() => navigator.clipboard.writeText(track.id))}>
           Copy ID
         </MenuItem>
-        <MenuItem onClick={act(() => onRemove(track))} sx={{ color: lamp.stop }}>
+        <Divider />
+        <MenuItem onClick={act(() => onRemove(track))} sx={destructiveMenuItem}>
           Remove from playlist
         </MenuItem>
       </Menu>

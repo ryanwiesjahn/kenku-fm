@@ -284,7 +284,14 @@ function ListPlaylist({
       >
         {playlist.detail}
       </Typography>
-      <Box sx={{ textAlign: "right", pointerEvents: "none" }}>
+      <Box
+        sx={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "flex-end",
+          pointerEvents: "none",
+        }}
+      >
         <Status state={state} />
       </Box>
       <NodeActions title={playlist.title} link={playlist.link} menu={menu} />
@@ -379,7 +386,14 @@ function ListFolder({
           {folder.keys.length}{" "}
           {folder.keys.length === 1 ? "playlist" : "playlists"}
         </Typography>
-        <Box sx={{ textAlign: "right", pointerEvents: "none" }}>
+        <Box
+          sx={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "flex-end",
+            pointerEvents: "none",
+          }}
+        >
           <Status state={shown} />
         </Box>
         <NodeActions
@@ -751,7 +765,7 @@ function ColumnPlaylist({
         {
           width: "100%",
           display: "grid",
-          gridTemplateColumns: "14px minmax(0, 1fr)",
+          gridTemplateColumns: "14px minmax(0, 1fr) auto",
           alignItems: "center",
           columnGap: 1.25,
           minHeight: 34,
@@ -769,6 +783,9 @@ function ColumnPlaylist({
       <Typography noWrap sx={{ fontWeight: 500, fontSize: "0.9375rem" }}>
         {playlist.title}
       </Typography>
+      <Box sx={{ display: "flex", alignItems: "center" }}>
+        <Status state={state} />
+      </Box>
     </ButtonBase>
       <PlaylistMenu
         playlist={playlist}
@@ -815,7 +832,9 @@ function ColumnFolder({
         <Typography noWrap sx={{ fontWeight: 600 }}>
           {folder.name}
         </Typography>
-        <Lamp state={shown} size={8} hidden={shown === "idle"} />
+        <Box sx={{ display: "flex", alignItems: "center" }}>
+          <Status state={shown} />
+        </Box>
       </ButtonBase>
       <FolderMenu
         folder={folder}
@@ -1045,7 +1064,13 @@ function SearchRow({
       <Typography variant="body2" noWrap sx={{ color: ink.textMuted }}>
         {path.join(" › ")}
       </Typography>
-      <Box sx={{ textAlign: "right" }}>
+      <Box
+        sx={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "flex-end",
+        }}
+      >
         <Status state={state} />
       </Box>
     </Box>

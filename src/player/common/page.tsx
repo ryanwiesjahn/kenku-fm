@@ -25,6 +25,10 @@ import { PLAYER_BAR_SPACE } from "../features/player/playerBarSpace";
 
 /** Small-caps state label ("Live", "Loop") */
 export const statusSx = {
+  // Trimmed to the capitals, so centring the box centres the letters: all
+  // caps have no descenders to fill the space a line box keeps below them
+  display: "inline-block",
+  textBox: "trim-both cap alphabetic",
   fontFamily: fontFamily.ui,
   fontSize: "0.6875rem",
   fontWeight: 700,

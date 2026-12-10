@@ -6,11 +6,12 @@ import Dialog from "@mui/material/Dialog";
 import DialogActions from "@mui/material/DialogActions";
 import DialogContent from "@mui/material/DialogContent";
 import DialogTitle from "@mui/material/DialogTitle";
+import Divider from "@mui/material/Divider";
 import Menu from "@mui/material/Menu";
 import MenuItem from "@mui/material/MenuItem";
 import TextField from "@mui/material/TextField";
 
-import { lamp } from "../../../renderer/app/tokens";
+import { destructiveMenuItem } from "../../../renderer/app/tokens";
 import { RootState } from "../../app/store";
 import { ImageSelector } from "../../common/ImageSelector";
 import { ConfirmDialog, plural } from "../../common/page";
@@ -101,9 +102,10 @@ export function PlaylistMenu({
       <MenuItem onClick={act(() => navigator.clipboard.writeText(playlist.id))}>
         Copy ID
       </MenuItem>
+      <Divider />
       <MenuItem
         onClick={act(() => actions.remove(playlist))}
-        sx={{ color: lamp.stop }}
+        sx={destructiveMenuItem}
       >
         Delete playlist…
       </MenuItem>

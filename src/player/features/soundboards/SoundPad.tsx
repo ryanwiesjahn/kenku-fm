@@ -10,13 +10,14 @@ import Box from "@mui/material/Box";
 import ButtonBase from "@mui/material/ButtonBase";
 import IconButton from "@mui/material/IconButton";
 import Menu from "@mui/material/Menu";
+import Divider from "@mui/material/Divider";
 import MenuItem from "@mui/material/MenuItem";
 import Popover from "@mui/material/Popover";
 import Slider from "@mui/material/Slider";
 import Tooltip from "@mui/material/Tooltip";
 import Typography from "@mui/material/Typography";
 
-import { easeOut, ink, lamp } from "../../../renderer/app/tokens";
+import { destructiveMenuItem, easeOut, ink, lamp } from "../../../renderer/app/tokens";
 import { RootState } from "../../app/store";
 import { overlayFocus, revealSx, statusSx } from "../../common/page";
 import { useMenu } from "../../common/useMenu";
@@ -278,12 +279,13 @@ export function SoundPad({
         >
           Copy ID
         </MenuItem>
+        <Divider />
         <MenuItem
           onClick={() => {
             menu.close();
             onRemove(sound);
           }}
-          sx={{ color: lamp.stop }}
+          sx={destructiveMenuItem}
         >
           Remove
         </MenuItem>

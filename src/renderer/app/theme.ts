@@ -150,11 +150,50 @@ export const themeOptions: ThemeOptions = {
       },
     },
     MuiMenu: {
+      defaultProps: {
+        transitionDuration: 120,
+      },
       styleOverrides: {
         paper: {
+          minWidth: 200,
+          borderRadius: 8,
           backgroundColor: ink.raisedHigh,
           border: `1px solid ${ink.ruleStrong}`,
           boxShadow: "0 12px 32px rgba(0, 0, 0, 0.45)",
+        },
+        list: {
+          padding: 4,
+          "& .MuiDivider-root": {
+            margin: "4px 6px",
+            borderColor: ink.ruleStrong,
+          },
+        },
+      },
+    },
+    MuiMenuItem: {
+      styleOverrides: {
+        root: {
+          minHeight: 32,
+          padding: "6px 10px",
+          borderRadius: 5,
+          fontSize: "0.875rem",
+          lineHeight: 1.4,
+          color: ink.text,
+          transition: `background-color 120ms ${easeOut}`,
+          "&:hover": { backgroundColor: "rgba(232, 236, 243, 0.08)" },
+          // Keyboard focus reads like hover, the ring is for page controls
+          "&.Mui-focusVisible": {
+            backgroundColor: "rgba(232, 236, 243, 0.08)",
+            outline: "none",
+          },
+          "&.Mui-selected, &.Mui-selected:hover, &.Mui-selected.Mui-focusVisible":
+            { backgroundColor: "rgba(232, 236, 243, 0.12)" },
+          "&.Mui-disabled": { opacity: 1, color: ink.textMuted },
+          "& .MuiListItemIcon-root": {
+            minWidth: 28,
+            color: ink.textSecondary,
+          },
+          "& .MuiSvgIcon-root": { fontSize: "1.125rem" },
         },
       },
     },

@@ -307,7 +307,7 @@ function PlaylistRow({
       >
         {dropping ? "Drop to add tracks" : plural(playlist.tracks.length, "track")}
       </Typography>
-      <Box sx={{ textAlign: "right", pointerEvents: "none" }}>
+      <Box sx={{ display: "flex", alignItems: "center", justifyContent: "flex-end", pointerEvents: "none" }}>
         {state !== "idle" && (
           <Box component="span" sx={{ ...statusSx, color: STATE_COLOR[state] }}>
             {STATE_LABEL[state]}
