@@ -36,7 +36,7 @@ import { Lamp } from "../library/Lamp";
 import { useCurrentSource } from "../library/PlayProvider";
 import { easeOut, ink, lamp, runningLight } from "../../../renderer/app/tokens";
 
-const minWidthForLargeContext = 650;
+export const minWidthForLargeContext = 650;
 /** Below this the volume is dropped and Back shows only its title */
 const minWidthForFullBar = 900;
 
@@ -451,11 +451,13 @@ export function PlaylistPlayer({ controls }: PlaylistPlayerProps) {
       <Box
         sx={{
           display: "grid",
+          // Every column but the song sizes to its content, so the gap is the
+          // only space between sections and they all sit the same distance apart
           gridTemplateColumns: full
-            ? "minmax(0, 1fr) auto auto 200px"
+            ? "minmax(0, 1fr) auto auto auto"
             : "minmax(0, 1fr) auto auto",
           alignItems: "center",
-          columnGap: 3,
+          columnGap: 4,
         }}
       >
         {now}

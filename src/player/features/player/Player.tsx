@@ -4,7 +4,7 @@ import Box from "@mui/material/Box";
 import LinearProgress from "@mui/material/LinearProgress";
 
 import { SoundboardPlayer } from "./SoundboardPlayer";
-import { PlaylistPlayer } from "./PlaylistPlayer";
+import { minWidthForLargeContext, PlaylistPlayer } from "./PlaylistPlayer";
 import { PlayerControls, useNowPlaying } from "./playerControls";
 import { bottomBarHeight, ink, lamp } from "../../../renderer/app/tokens";
 
@@ -56,6 +56,9 @@ export function Player({ controls, onSoundboardStop }: PlayerProps) {
         minHeight: bottomBarHeight,
         px: { xs: 2, md: 3.5 },
         py: 1,
+        // On one row the content is centred in the fixed height, so padding
+        // would only push the bar a pixel past the sidebar's output picker
+        [`@media (min-width: ${minWidthForLargeContext}px)`]: { py: 0 },
         bgcolor: ink.panel,
         borderTop: `1px solid ${ink.rule}`,
       }}
