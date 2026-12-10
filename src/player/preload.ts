@@ -6,6 +6,7 @@ import {
   SoundboardPlaybackReply,
   SoundboardsReply,
 } from "../types/player";
+import { SpotifyFolders } from "../types/spotify";
 
 type Channel =
   | "PLAYER_REMOTE_PLAYLIST_GET_ALL_REQUEST"
@@ -91,6 +92,20 @@ const api = {
   /** Resolves to null when the user isn't logged in */
   spotifyGetAccessToken: (): Promise<string | null> => {
     return ipcRenderer.invoke("SPOTIFY_GET_ACCESS_TOKEN");
+  },
+  /** Opt-in login used only to read playlist folders */
+  spotifyFoldersLogin: (): Promise<void> => {
+    return ipcRenderer.invoke("SPOTIFY_FOLDERS_LOGIN");
+  },
+  spotifyFoldersLogout: (): Promise<void> => {
+    return ipcRenderer.invoke("SPOTIFY_FOLDERS_LOGOUT");
+  },
+  /**
+   * Folders of the given Spotify account (the one playing music).
+   * Resolves to null when folders aren't set up.
+   */
+  spotifyFoldersGet: (userId: string): Promise<SpotifyFolders | null> => {
+    return ipcRenderer.invoke("SPOTIFY_FOLDERS_GET", userId);
   },
 };
 

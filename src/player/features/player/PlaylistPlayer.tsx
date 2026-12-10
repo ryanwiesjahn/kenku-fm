@@ -18,15 +18,19 @@ import Next from "@mui/icons-material/SkipNextRounded";
 import Previous from "@mui/icons-material/SkipPreviousRounded";
 import useMediaQuery from "@mui/material/useMediaQuery";
 
+import ButtonBase from "@mui/material/ButtonBase";
+import { useNavigate } from "react-router-dom";
+
 import { useDispatch, useSelector } from "react-redux";
 import { RootState } from "../../app/store";
 import {
   adjustVolume,
-  playPause,
   mute,
   shuffle,
   repeat,
 } from "../playlists/playlistPlaybackSlice";
+import { Cover } from "../spotify/SpotifyCommon";
+import { PlayerControls, useNowPlaying, useTicker } from "./playerControls";
 
 const minWidthForLargeContext = 650;
 
@@ -75,17 +79,36 @@ const TinyText = styled(Typography)({
 });
 
 type PlaylistPlayerProps = {
-  onPlaylistNext: () => void;
-  onPlaylistPrevious: () => void;
-  onPlaylistSeek: (to: number) => void;
+  controls: PlayerControls;
 };
 
 function Title() {
-  const playlists = useSelector((state: RootState) => state.playlists);
-  const queue = useSelector((state: RootState) => state.playlistPlayback.queue);
-  const track = useSelector((state: RootState) => state.playlistPlayback.track);
-  const noTrack = track?.title === undefined;
+  const navigate = useNavigate();
+  const nowPlaying = useNowPlaying();
   const large = useMediaQuery(`(min-width: ${minWidthForLargeContext}px)`);
+  const showArtwork = large && nowPlaying.source === "spotify" && nowPlaying.hasTrack;
+
+  const text = (
+    <Box sx={{ minWidth: 0, flexGrow: 1 }}>
+      <Typography
+        variant="body2"
+        sx={{ width: "100%", textAlign: large ? undefined : "center" }}
+        noWrap
+        gutterBottom
+      >
+        {nowPlaying.title ?? ""}
+      </Typography>
+      <Typography
+        variant="caption"
+        color="rgba(255, 255, 255, 0.8)"
+        component="div"
+        sx={{ width: "100%", textAlign: large ? undefined : "center" }}
+        noWrap
+      >
+        {nowPlaying.hasTrack ? nowPlaying.subtitle ?? "" : ""}
+      </Typography>
+    </Box>
+  );
 
   return (
     <Box
@@ -94,49 +117,53 @@ function Title() {
         alignItems: "center",
         justifyContent: "center",
         width: large ? "30%" : "100%",
-        flexDirection: "column",
+        minWidth: 0,
       }}
     >
-      <Typography
-        variant="body2"
-        sx={{ width: "100%", textAlign: large ? undefined : "center" }}
-        noWrap
-        gutterBottom
-      >
-        {noTrack ? "" : track.title}
-      </Typography>
-      <Typography
-        variant="caption"
-        color="rgba(255, 255, 255, 0.8)"
-        sx={{ width: "100%", textAlign: large ? undefined : "center" }}
-        noWrap
-      >
-        {noTrack ? "" : playlists.playlists.byId[queue.playlistId]?.title}
-      </Typography>
+      {nowPlaying.link ? (
+        <ButtonBase
+          onClick={() => navigate(nowPlaying.link)}
+          aria-label="Open the playlist that's playing"
+          sx={{
+            display: "flex",
+            alignItems: "center",
+            gap: 1.5,
+            width: "100%",
+            minWidth: 0,
+            textAlign: "left",
+            borderRadius: 1,
+            p: 0.5,
+            m: -0.5,
+            "&:hover": { bgcolor: "rgba(255, 255, 255, 0.06)" },
+          }}
+        >
+          {showArtwork && <Cover src={nowPlaying.artwork} size={44} radius={0.75} />}
+          {text}
+        </ButtonBase>
+      ) : (
+        <Stack direction="row" alignItems="center" gap={1.5} sx={{ width: "100%", minWidth: 0 }}>
+          {showArtwork && <Cover src={nowPlaying.artwork} size={44} radius={0.75} />}
+          {text}
+        </Stack>
+      )}
     </Box>
   );
 }
 
-function Controls({
-  onPlaylistPrevious,
-  onPlaylistNext,
-}: Omit<PlaylistPlayerProps, "onPlaylistSeek">) {
+function Controls({ controls }: PlaylistPlayerProps) {
   const dispatch = useDispatch();
+  const nowPlaying = useNowPlaying();
   const playbackShuffle = useSelector(
     (state: RootState) => state.playlistPlayback.shuffle,
   );
-  const disabled = useSelector(
-    (state: RootState) => !Boolean(state.playlistPlayback.playback),
-  );
-  const playing = useSelector(
-    (state: RootState) => state.playlistPlayback.playing,
-  );
+  const disabled = !nowPlaying.hasTrack;
+  const playing = nowPlaying.playing;
   const playbackRepeat = useSelector(
     (state: RootState) => state.playlistPlayback.repeat,
   );
 
   function handlePlay() {
-    dispatch(playPause(!playing));
+    controls.setPlaying(!playing);
   }
 
   function handlRepeat() {
@@ -174,7 +201,7 @@ function Controls({
       <IconButton
         disabled={disabled}
         aria-label="previous"
-        onClick={() => onPlaylistPrevious()}
+        onClick={() => controls.previous()}
       >
         <Previous />
       </IconButton>
@@ -192,7 +219,7 @@ function Controls({
       <IconButton
         disabled={disabled}
         aria-label="next"
-        onClick={() => onPlaylistNext()}
+        onClick={() => controls.next()}
       >
         <Next />
       </IconButton>
@@ -259,10 +286,10 @@ function Volume() {
   );
 }
 
-function Time({ onPlaylistSeek }: Pick<PlaylistPlayerProps, "onPlaylistSeek">) {
-  const playback = useSelector(
-    (state: RootState) => state.playlistPlayback.playback,
-  );
+function Time({ controls }: PlaylistPlayerProps) {
+  const nowPlaying = useNowPlaying();
+  // Spotify's position isn't in the store, so tick it here
+  useTicker(nowPlaying.source === "spotify" && nowPlaying.playing);
 
   function formatDuration(value: number) {
     const minute = Math.floor(value / 60);
@@ -275,11 +302,14 @@ function Time({ onPlaylistSeek }: Pick<PlaylistPlayerProps, "onPlaylistSeek">) {
   // Commit the time value when letting go of the slider
   function handleTimeChange(_: Event, value: number | number[]) {
     setTimeOverride(null);
-    onPlaylistSeek(value as number);
+    controls.seek(value as number);
   }
 
-  const time = timeOverride === null ? playback?.progress || 0 : timeOverride;
-  const duration = playback?.duration || 0;
+  const duration = nowPlaying.duration;
+  const time = Math.min(
+    timeOverride === null ? nowPlaying.getProgress() : timeOverride,
+    duration,
+  );
 
   return (
     <Box>
@@ -290,7 +320,7 @@ function Time({ onPlaylistSeek }: Pick<PlaylistPlayerProps, "onPlaylistSeek">) {
         min={0}
         step={1}
         max={duration}
-        disabled={!Boolean(playback)}
+        disabled={!nowPlaying.hasTrack}
         onChange={(_, value) => setTimeOverride(value as number)}
         onChangeCommitted={handleTimeChange}
       />
@@ -309,11 +339,7 @@ function Time({ onPlaylistSeek }: Pick<PlaylistPlayerProps, "onPlaylistSeek">) {
   );
 }
 
-export function PlaylistPlayer({
-  onPlaylistNext,
-  onPlaylistPrevious,
-  onPlaylistSeek,
-}: PlaylistPlayerProps) {
+export function PlaylistPlayer({ controls }: PlaylistPlayerProps) {
   const large = useMediaQuery(`(min-width: ${minWidthForLargeContext}px)`);
 
   if (large) {
@@ -321,24 +347,18 @@ export function PlaylistPlayer({
       <>
         <Stack direction="row">
           <Title />
-          <Controls
-            onPlaylistNext={onPlaylistNext}
-            onPlaylistPrevious={onPlaylistPrevious}
-          />
+          <Controls controls={controls} />
           <Volume />
         </Stack>
-        <Time onPlaylistSeek={onPlaylistSeek} />
+        <Time controls={controls} />
       </>
     );
   } else {
     return (
       <>
         <Title />
-        <Time onPlaylistSeek={onPlaylistSeek} />
-        <Controls
-          onPlaylistNext={onPlaylistNext}
-          onPlaylistPrevious={onPlaylistPrevious}
-        />
+        <Time controls={controls} />
+        <Controls controls={controls} />
         <Volume />
       </>
     );

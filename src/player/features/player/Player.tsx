@@ -5,20 +5,14 @@ import Container from "@mui/material/Container";
 
 import { SoundboardPlayer } from "./SoundboardPlayer";
 import { PlaylistPlayer } from "./PlaylistPlayer";
+import { PlayerControls } from "./playerControls";
 
 type PlayerProps = {
-  onPlaylistNext: () => void;
-  onPlaylistPrevious: () => void;
-  onPlaylistSeek: (to: number) => void;
+  controls: PlayerControls;
   onSoundboardStop: (id: string) => void;
 };
 
-export function Player({
-  onPlaylistNext,
-  onPlaylistPrevious,
-  onPlaylistSeek,
-  onSoundboardStop,
-}: PlayerProps) {
+export function Player({ controls, onSoundboardStop }: PlayerProps) {
   return (
     <Container
       sx={{
@@ -39,11 +33,7 @@ export function Player({
         }}
       >
         <SoundboardPlayer onSoundboardStop={onSoundboardStop} />
-        <PlaylistPlayer
-          onPlaylistNext={onPlaylistNext}
-          onPlaylistPrevious={onPlaylistPrevious}
-          onPlaylistSeek={onPlaylistSeek}
-        />
+        <PlaylistPlayer controls={controls} />
       </Paper>
     </Container>
   );
