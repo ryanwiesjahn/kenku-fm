@@ -1,16 +1,13 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 
-/** What a cue plays: a Spotify playlist or one of Kenku's own playlists */
-export type CueSource =
-  | {
-      type: "spotify";
-      playlistId: string;
-      uri: string;
-      /** Kept so the cue still reads when the library hasn't loaded */
-      name: string;
-      image?: string;
-    }
-  | { type: "playlist"; playlistId: string };
+import { PlaySource, sourceKey } from "../library/source";
+
+/**
+ * Setlists from the cue-list home. The home is now the library, but they stay
+ * in the persisted store so nothing saved is lost.
+ */
+export type CueSource = PlaySource;
+export { sourceKey };
 
 export interface Cue {
   id: string;
@@ -45,11 +42,6 @@ const initialState: SessionsState = {
   cues: {},
   activeSetlistId: LIBRARY_SETLIST,
 };
-
-/** Identifies a source the same way wherever it's cued from */
-export function sourceKey(source: CueSource) {
-  return `${source.type}:${source.playlistId}`;
-}
 
 export const sessionsSlice = createSlice({
   name: "sessions",

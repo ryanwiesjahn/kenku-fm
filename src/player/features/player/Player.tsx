@@ -67,8 +67,8 @@ export function Player({ controls, onSoundboardStop }: PlayerProps) {
             left: 0,
             right: 0,
             height: 2,
-            bgcolor: lamp.goWash,
-            "& .MuiLinearProgress-bar": { bgcolor: lamp.go },
+            bgcolor: lamp.startWash,
+            "& .MuiLinearProgress-bar": { bgcolor: lamp.start },
             "@media (prefers-reduced-motion: reduce)": {
               "& .MuiLinearProgress-bar1Indeterminate": {
                 animation: "none",

@@ -7,6 +7,8 @@ import icon from "../../../assets/player-icon.png";
 export interface PlayerState {
   tab: Tab & { preload: string };
   remoteEnabled: boolean;
+  /** The page the player view is showing, such as /playlists */
+  path: string;
 }
 
 const initialState: PlayerState = {
@@ -20,6 +22,7 @@ const initialState: PlayerState = {
     muted: false,
   },
   remoteEnabled: false,
+  path: "/",
 };
 
 export const playerSlice = createSlice({
@@ -28,6 +31,9 @@ export const playerSlice = createSlice({
   reducers: {
     enableRemote: (state, action: PayloadAction<boolean>) => {
       state.remoteEnabled = action.payload;
+    },
+    setPlayerPath: (state, action: PayloadAction<string>) => {
+      state.path = action.payload;
     },
     setPlayerId: (state, action: PayloadAction<number>) => {
       state.tab.id = action.payload;
@@ -47,6 +53,7 @@ export const playerSlice = createSlice({
 export const {
   enableRemote,
   setPlayerId,
+  setPlayerPath,
   increasePlayingMedia,
   decreasePlayingMedia,
   setMuted,

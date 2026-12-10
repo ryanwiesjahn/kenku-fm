@@ -6,6 +6,7 @@ import bookmarksReducer from "../features/bookmarks/bookmarksSlice";
 import tabsReducer from "../features/tabs/tabsSlice";
 import playerReducer from "../features/player/playerSlice";
 import inputReducer from "../features/input/inputSlice";
+import uiReducer from "./uiSlice";
 
 import {
   persistStore,
@@ -30,6 +31,7 @@ const rootReducer = combineReducers({
   tabs: tabsReducer,
   player: playerReducer,
   input: inputReducer,
+  ui: uiReducer,
 });
 
 const migrations: any = {

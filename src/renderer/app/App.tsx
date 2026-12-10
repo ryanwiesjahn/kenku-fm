@@ -8,6 +8,11 @@ import Alert from "@mui/material/Alert";
 import { ActionDrawer } from "../common/ActionDrawer";
 
 import { Tabs } from "../features/tabs/Tabs";
+import { SettingsPage } from "../features/settings/SettingsPage";
+import { useSettingsEffects } from "../features/settings/useSettingsEffects";
+import { RootState } from "./store";
+import { useSelector } from "react-redux";
+import Box from "@mui/material/Box";
 
 import icon from "../../assets/icon.svg";
 
@@ -29,6 +34,16 @@ export function App() {
   const [message, setMessage] = useState<string>();
   const [error, setError] = useState<string>();
   const [fatalError, setFatalError] = useState<string>();
+  const settingsOpen = useSelector((state: RootState) => state.ui.settingsOpen);
+  const selectedTab = useSelector((state: RootState) => state.tabs.selectedTab);
+  useSettingsEffects();
+
+  // Views paint over this window, so the one showing steps aside for settings
+  useEffect(() => {
+    if (!selectedTab) return;
+    if (settingsOpen) window.kenku.hideBrowserView(selectedTab);
+    else window.kenku.showBrowserView(selectedTab);
+  }, [settingsOpen]);
 
   useEffect(() => {
     window.kenku.on("MESSAGE", (args) => {
@@ -83,7 +98,14 @@ export function App() {
     <Stack direction="row">
       <WallPaper />
       <ActionDrawer />
-      <Tabs />
+      <Box
+        sx={{ position: "relative", flexGrow: 1, minWidth: 0, height: "100vh" }}
+      >
+        <Box sx={{ display: settingsOpen ? "none" : "contents" }}>
+          <Tabs />
+        </Box>
+        {settingsOpen && <SettingsPage />}
+      </Box>
       <Snackbar
         open={Boolean(message)}
         autoHideDuration={4000}

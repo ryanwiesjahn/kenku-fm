@@ -31,11 +31,13 @@ import {
 import { Cover } from "../spotify/SpotifyCommon";
 import { PlayerControls, useNowPlaying, useTicker } from "./playerControls";
 import { enterSx, incomingRingSx } from "./incoming";
-import { GoButton } from "./GoButton";
+import { BackButton } from "./BackButton";
+import { Lamp } from "../library/Lamp";
+import { useCurrentSource } from "../library/PlayProvider";
 import { easeOut, ink, lamp, runningLight } from "../../../renderer/app/tokens";
 
 const minWidthForLargeContext = 650;
-/** Below this the GO caption and volume are dropped */
+/** Below this the volume is dropped and Back shows only its title */
 const minWidthForFullBar = 900;
 
 const thumbFocus = {
@@ -107,13 +109,26 @@ function Title() {
   const nowPlaying = useNowPlaying();
   // While switching, show what's coming rather than what's fading out
   const incoming = nowPlaying.incoming;
-  const title = incoming ? incoming.title : nowPlaying.title ?? "";
+  const title = incoming ? incoming.title : (nowPlaying.title ?? "");
   const subtitle = incoming
     ? ["Starting", incoming.subtitle].filter(Boolean).join(" · ")
     : nowPlaying.hasTrack
-      ? nowPlaying.subtitle ?? ""
+      ? (nowPlaying.subtitle ?? "")
       : "";
   const artwork = incoming ? incoming.artwork : nowPlaying.artwork;
+
+  // The playlist that's on, with its lamp, so it reads the same as the library
+  const current = useCurrentSource();
+  const playlistName = useSelector((state: RootState) => {
+    const source = current.source;
+    if (!source) return undefined;
+    if (source.type === "spotify") return source.name || undefined;
+    return state.playlists.playlists.byId[source.playlistId]?.title;
+  });
+  const showPlaylist =
+    !incoming && nowPlaying.hasTrack && Boolean(playlistName);
+  // A local track's subtitle is already its playlist
+  const detail = nowPlaying.source === "spotify" ? subtitle : "";
   const showArtwork =
     nowPlaying.source === "spotify" &&
     (nowPlaying.hasTrack || Boolean(incoming));
@@ -131,7 +146,7 @@ function Title() {
 
   const text = empty ? (
     <Typography variant="body2" sx={{ color: ink.textSecondary }} noWrap>
-      Nothing playing. Click a cue, or arm one and press Space.
+      Nothing playing. Click a playlist to start it.
     </Typography>
   ) : (
     // Keyed so each new title slides in
@@ -144,7 +159,7 @@ function Title() {
         sx={{
           width: "100%",
           fontWeight: 600,
-          color: incoming ? lamp.go : ink.text,
+          color: incoming ? lamp.start : ink.text,
           transition: `color 150ms ${easeOut}`,
         }}
         noWrap
@@ -157,7 +172,42 @@ function Title() {
         noWrap
         sx={{ color: ink.textSecondary, minWidth: 0 }}
       >
-        {subtitle}
+        {showPlaylist ? (
+          <Box
+            component="span"
+            sx={{
+              display: "inline-flex",
+              alignItems: "center",
+              gap: 0.75,
+              maxWidth: "100%",
+            }}
+          >
+            <Lamp state={nowPlaying.playing ? "live" : "paused"} size={8} />
+            <Box
+              component="span"
+              sx={{
+                fontWeight: 600,
+                color: ink.text,
+                flexShrink: 0,
+                maxWidth: "60%",
+                overflow: "hidden",
+                textOverflow: "ellipsis",
+              }}
+            >
+              {playlistName}
+            </Box>
+            {detail && (
+              <Box
+                component="span"
+                sx={{ overflow: "hidden", textOverflow: "ellipsis" }}
+              >
+                · {detail}
+              </Box>
+            )}
+          </Box>
+        ) : (
+          subtitle
+        )}
       </Typography>
     </Box>
   );
@@ -193,7 +243,12 @@ function Title() {
           {text}
         </ButtonBase>
       ) : (
-        <Stack direction="row" alignItems="center" gap={1.5} sx={{ width: "100%", minWidth: 0 }}>
+        <Stack
+          direction="row"
+          alignItems="center"
+          gap={1.5}
+          sx={{ width: "100%", minWidth: 0 }}
+        >
           {cover}
           {text}
         </Stack>
@@ -340,7 +395,11 @@ function Volume() {
         aria-label={muted ? "unmute" : "mute"}
         onClick={handleMute}
       >
-        {muted ? <VolumeOff fontSize="small" /> : <VolumeDown fontSize="small" />}
+        {muted ? (
+          <VolumeOff fontSize="small" />
+        ) : (
+          <VolumeDown fontSize="small" />
+        )}
       </IconButton>
       <VolumeSlider
         aria-label="Volume"
@@ -411,21 +470,21 @@ export function PlaylistPlayer({ controls }: PlaylistPlayerProps) {
   );
 
   if (large) {
-    // GO, song with its seek bar, transport, then volume
+    // Song with its seek bar, transport, Back, then volume
     return (
       <Box
         sx={{
           display: "grid",
           gridTemplateColumns: full
-            ? "200px minmax(0, 1fr) auto 200px"
-            : "176px minmax(0, 1fr) auto",
+            ? "minmax(0, 1fr) auto auto 200px"
+            : "minmax(0, 1fr) auto auto",
           alignItems: "center",
           columnGap: 3,
         }}
       >
-        <GoButton showCaption={full} />
         {now}
         <Controls controls={controls} />
+        <BackButton showCaption={full} />
         {full && <Volume />}
       </Box>
     );
@@ -440,8 +499,8 @@ export function PlaylistPlayer({ controls }: PlaylistPlayerProps) {
             columnGap: 2,
           }}
         >
-          <GoButton showCaption={false} />
           <Controls controls={controls} />
+          <BackButton showCaption={false} />
         </Box>
         {now}
       </Stack>

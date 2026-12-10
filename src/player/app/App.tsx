@@ -17,8 +17,9 @@ import { Playlists } from "../features/playlists/Playlists";
 import { Playlist } from "../features/playlists/Playlist";
 
 import "../../renderer/app/App.css";
-import { Session } from "../features/session/Session";
-import { CueProvider } from "../features/session/CueProvider";
+import { LibraryHome } from "../features/library/LibraryHome";
+import { PlayProvider } from "../features/library/PlayProvider";
+import { ShellNavigation } from "./ShellNavigation";
 import { Soundboards } from "../features/soundboards/Soundboards";
 import { Soundboard } from "../features/soundboards/Soundboard";
 import { useSoundboardPlayback } from "../features/soundboards/useSoundboardPlayback";
@@ -68,15 +69,11 @@ function AppContent({ onError }: { onError: (message: string) => void }) {
   const controls = usePlayerControls(playlist);
 
   return (
-    <CueProvider onPlayTrack={playlist.play} onError={onError}>
+    <PlayProvider onPlayTrack={playlist.play} onError={onError}>
       <WallPaper />
+      <ShellNavigation />
       <Routes>
-        <Route
-          path="/"
-          element={
-            <Session onPlaySound={soundboard.play} onStopSound={soundboard.stop} />
-          }
-        />
+        <Route path="/" element={<LibraryHome />} />
         <Route
           path="playlists"
           element={<Playlists onPlay={playlist.play} />}
@@ -108,6 +105,6 @@ function AppContent({ onError }: { onError: (message: string) => void }) {
       <PlaylistTransitionSync />
       <SoundboardRemote onPlay={soundboard.play} onStop={soundboard.stop} />
       <SoundboardPlaybackSync onSync={soundboard.sync} />
-    </CueProvider>
+    </PlayProvider>
   );
 }

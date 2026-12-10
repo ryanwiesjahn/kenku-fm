@@ -58,6 +58,8 @@ export type SpotifyPlayOptions = {
   playlistId?: string;
   /** Where to start, a track index or URI. Starts at the top when not set. */
   offset?: { position: number } | { uri: string };
+  /** Where to start within that track, to pick up where it was left */
+  positionMs?: number;
   /** Turn shuffle on or off before playing, otherwise keep the setting */
   shuffle?: boolean;
   /** Shown while switching, defaults to the context's name */
@@ -464,6 +466,7 @@ export function SpotifyProvider({
       name,
       playlistId,
       offset,
+      positionMs,
       shuffle,
       preview,
     }: SpotifyPlayOptions) => {
@@ -495,7 +498,11 @@ export function SpotifyProvider({
         async () => {
           await spotifyFetch(`/me/player/play?device_id=${deviceId}`, {
             method: "PUT",
-            body: JSON.stringify({ context_uri: contextUri, offset }),
+            body: JSON.stringify({
+              context_uri: contextUri,
+              offset,
+              position_ms: positionMs,
+            }),
           });
           // Spotify keeps the modes per device, so set them once it's playing
           // here. Started at a random offset, shuffle then mixes the rest.

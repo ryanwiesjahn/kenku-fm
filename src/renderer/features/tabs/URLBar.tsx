@@ -10,6 +10,7 @@ import RefreshRounded from "@mui/icons-material/RefreshRounded";
 import { sanitizeUrl } from "@braintree/sanitize-url";
 
 import { getDropURL } from "../../common/drop";
+import { ink, runningLight } from "../../app/tokens";
 
 type URLBarProps = {
   viewId: number;
@@ -67,24 +68,38 @@ export function URLBar({ viewId, url, onURLChange, disabled }: URLBarProps) {
       <Stack
         direction="row"
         spacing={1}
-        sx={{ py: 0.5, pb: 1, px: 2, alignItems: "center" }}
+        sx={{ py: 1, px: 1.5, alignItems: "center" }}
       >
-        <IconButton onClick={handleBack} disabled={disabled} size="small">
+        <IconButton
+          onClick={handleBack}
+          disabled={disabled}
+          size="small"
+          aria-label="Back"
+        >
           <ArrowBackRounded />
         </IconButton>
-        <IconButton onClick={handleForward} disabled={disabled} size="small">
+        <IconButton
+          onClick={handleForward}
+          disabled={disabled}
+          size="small"
+          aria-label="Forward"
+        >
           <ArrowForwardRounded />
         </IconButton>
         <form onSubmit={handleSubmit} style={{ flexGrow: 1 }}>
           <InputBase
             inputRef={inputRef}
             sx={{
-              bgcolor: "rgba(0, 0, 0, 0.15)",
-              px: 2,
-              borderRadius: "16px",
+              height: 32,
+              px: 1.5,
+              fontSize: "0.875rem",
+              bgcolor: ink.raised,
+              border: `1px solid ${ink.ruleStrong}`,
+              borderRadius: 1,
+              "&.Mui-focused": { borderColor: runningLight },
             }}
-            placeholder={disabled ? "" : "Enter a URL"}
-            inputProps={{ "aria-label": "enter a URL" }}
+            placeholder={disabled ? "" : "Enter an address"}
+            inputProps={{ "aria-label": "Page address" }}
             value={url}
             fullWidth
             onChange={handleURLChange}
@@ -92,7 +107,12 @@ export function URLBar({ viewId, url, onURLChange, disabled }: URLBarProps) {
             onDrop={handleURLDrop}
           />
         </form>
-        <IconButton onClick={handleReload} disabled={disabled} size="small">
+        <IconButton
+          onClick={handleReload}
+          disabled={disabled}
+          size="small"
+          aria-label="Reload"
+        >
           <RefreshRounded />
         </IconButton>
       </Stack>

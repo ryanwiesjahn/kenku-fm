@@ -161,17 +161,62 @@
       },
       "lamp-go-wash": {
         "role": "primary",
-        "displayName": "GO Wash (12%)",
+        "displayName": "GO Wash",
         "canonical": "rgba(61, 190, 122, 0.12)"
       },
       "lamp-go-wash-high": {
         "role": "primary",
-        "displayName": "GO Wash High (18%)",
+        "displayName": "GO Wash High",
         "canonical": "rgba(61, 190, 122, 0.18)"
+      },
+      "lamp-start": {
+        "role": "secondary",
+        "displayName": "Starting Cyan",
+        "canonical": "#5CCBE6",
+        "tonalRamp": [
+          "#12262B",
+          "#134F5D",
+          "#1D768C",
+          "#27A1BF",
+          "#4DBFDB",
+          "#80D1E5",
+          "#B3E4EF",
+          "#EAF3F6"
+        ]
+      },
+      "lamp-start-wash": {
+        "role": "secondary",
+        "displayName": "Starting Wash",
+        "canonical": "rgba(92, 203, 230, 0.12)",
+        "tonalRamp": [
+          "#12262B",
+          "#134F5D",
+          "#1D768C",
+          "#27A1BF",
+          "#4DBFDB",
+          "#80D1E5",
+          "#B3E4EF",
+          "#EAF3F6"
+        ]
+      },
+      "lamp-start-wash-high": {
+        "role": "secondary",
+        "displayName": "Starting Wash High",
+        "canonical": "rgba(92, 203, 230, 0.18)",
+        "tonalRamp": [
+          "#12262B",
+          "#134F5D",
+          "#1D768C",
+          "#27A1BF",
+          "#4DBFDB",
+          "#80D1E5",
+          "#B3E4EF",
+          "#EAF3F6"
+        ]
       },
       "lamp-standby": {
         "role": "secondary",
-        "displayName": "Standby Amber",
+        "displayName": "Previous Amber",
         "canonical": "#F2B134",
         "tonalRamp": [
           "#30240D",
@@ -186,8 +231,23 @@
       },
       "lamp-standby-wash": {
         "role": "secondary",
-        "displayName": "Standby Wash (12%)",
+        "displayName": "Previous Wash",
         "canonical": "rgba(242, 177, 52, 0.12)"
+      },
+      "lamp-standby-wash-high": {
+        "role": "secondary",
+        "displayName": "Previous Wash High",
+        "canonical": "rgba(242, 177, 52, 0.18)",
+        "tonalRamp": [
+          "#30240D",
+          "#5D4413",
+          "#936815",
+          "#D39112",
+          "#ECAE37",
+          "#EAC276",
+          "#EDD8B0",
+          "#F7F0E4"
+        ]
       },
       "lamp-stop": {
         "role": "tertiary",
@@ -226,37 +286,41 @@
       }
     },
     "typographyMeta": {
-      "cue-number": {
-        "displayName": "Cue Number",
-        "purpose": "Q-numbers in the prompt-book margin; colored by cue state."
-      },
-      "go-label": {
-        "displayName": "GO Label",
-        "purpose": "The GO button label, e.g. \"GO Q5\"."
-      },
       "headline": {
-        "displayName": "Headline (h3; h1–h4 share the Archivo 800 recipe)",
-        "purpose": "Page titles such as the setlist name."
+        "displayName": "Headline (h3 recipe; h1 to h4 share Archivo 800)",
+        "purpose": "Page titles: Library, Settings."
+      },
+      "section": {
+        "displayName": "Section (h4)",
+        "purpose": "Settings section headings over a strong rule."
+      },
+      "folder": {
+        "displayName": "Folder",
+        "purpose": "Top-level folder names in List and Columns; 1.25rem in Grid."
       },
       "title": {
         "displayName": "Title (h6)",
-        "purpose": "Section headings such as \"Effects\"."
+        "purpose": "Nested folder headings in Grid."
       },
       "body": {
         "displayName": "Body",
-        "purpose": "Default text; cue titles at 600."
+        "purpose": "Default text; playlist titles at 500, settings labels at 600."
+      },
+      "nav-label": {
+        "displayName": "Nav Label",
+        "purpose": "Sidebar rows, settings index, Back title, grid card titles, output menu items."
       },
       "body-small": {
         "displayName": "Body Small",
-        "purpose": "Notes, sources, helper lines, notices."
+        "purpose": "Row details, folder paths, help text, notices, recent chips."
       },
       "label": {
         "displayName": "Label",
-        "purpose": "Captions, timestamps, effect tile state, GO caption."
+        "purpose": "Captions, now-playing subtitle, timestamps, Back to caption."
       },
-      "cue-status": {
-        "displayName": "Cue Status",
-        "purpose": "Uppercase status column in a cue row (Standby, Live, Going…, Paused, Called). Data, not a heading."
+      "status": {
+        "displayName": "Status",
+        "purpose": "Uppercase lamp state labels, Recent label, sidebar section headings."
       }
     },
     "shadows": [
@@ -275,17 +339,17 @@
       {
         "name": "ease-out",
         "value": "cubic-bezier(0.16, 1, 0.3, 1)",
-        "purpose": "Every state change: 150ms for buttons, reveals and tiles; 180ms for lamps and row tints; 240ms for text entering the GO bar."
+        "purpose": "Every state change: 150ms for buttons, washes and reveals; 180ms for lamps; 200ms for chevrons; 240ms for text entering the player bar."
       },
       {
-        "name": "lamp-going",
+        "name": "lamp-starting",
         "value": "opacity 1 → 0.35, 0.9s ease-in-out infinite",
-        "purpose": "Incoming lamp until audio starts; none under reduced motion."
+        "purpose": "Starting lamp and connecting dot until audio or Discord is up; none under reduced motion."
       },
       {
         "name": "incoming-ring",
-        "value": "2px GO-green outline, alpha 1 → 0.3, 1.2s ease-in-out infinite",
-        "purpose": "Cover or item the player is switching to; steady under reduced motion."
+        "value": "2px starting-cyan outline, alpha 1 → 0.3, 1.2s ease-in-out infinite",
+        "purpose": "Player-bar cover while switching; steady under reduced motion."
       },
       {
         "name": "text-enter",
@@ -293,156 +357,187 @@
         "purpose": "Now-playing text that just changed; none under reduced motion."
       },
       {
-        "name": "go-bar-starting",
-        "value": "2px indeterminate GO-green line along the GO bar's top edge",
+        "name": "player-bar-starting",
+        "value": "2px indeterminate starting-cyan line on a starting-wash track along the player bar's top edge",
         "purpose": "While audio is starting; a static full line under reduced motion."
+      },
+      {
+        "name": "row-reveal",
+        "value": "opacity 0 → 1, 150ms expo-out",
+        "purpose": "Row and nav actions on hover or focus-within; always visible without hover."
       }
     ],
     "breakpoints": [
       {
-        "name": "go-bar-compact",
+        "name": "player-compact",
         "value": "650px"
       },
       {
-        "name": "go-bar-full",
+        "name": "library-title",
+        "value": "760px"
+      },
+      {
+        "name": "player-full",
         "value": "900px"
       },
       {
-        "name": "effects-drawer",
+        "name": "settings-index",
+        "value": "1000px"
+      },
+      {
+        "name": "library-row-detail",
         "value": "1100px"
       }
     ]
   },
   "components": [
     {
-      "name": "GO Button",
-      "kind": "button",
-      "refersTo": "button-go",
-      "description": "Fires the standby cue. Names its number; caption and Space keycap below on the full bar.",
-      "html": "<div class=\"ds-go-wrap\"><button class=\"ds-go\">GO Q5</button><div class=\"ds-go-cap\"><span>Dragon wakes</span><kbd class=\"ds-kbd\">Space</kbd></div></div><div class=\"ds-go-wrap\"><button class=\"ds-go\" disabled>GO</button></div>",
-      "css": ".ds-go-wrap{display:inline-flex;flex-direction:column;gap:4px;width:200px;margin-right:12px;vertical-align:top}.ds-go{height:64px;min-width:176px;border:0;border-radius:8px;background:#3DBE7A;color:#0E1420;font-family:Archivo,-apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif;font-weight:800;font-size:26px;letter-spacing:.02em;line-height:1;cursor:pointer;transition:background-color 150ms cubic-bezier(0.16,1,0.3,1)}.ds-go:hover{background:#52CC8B}.ds-go:focus-visible{outline:2px solid #8FB0FF;outline-offset:2px}.ds-go:disabled{background:#2A3448;color:#A9B3C7;cursor:default}.ds-go-cap{display:flex;align-items:center;gap:8px;font-family:-apple-system,BlinkMacSystemFont,\"Segoe UI\",Roboto,Helvetica,Arial,sans-serif;font-size:12px;line-height:18px;color:#A9B3C7}.ds-go-cap span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ds-kbd{padding:0 6px;font:inherit;font-size:11px;line-height:16px;color:#A9B3C7;background:#141C2B;border:1px solid #2F3A50;border-radius:4px}"
-    },
-    {
-      "name": "Cue Rows",
+      "name": "Lamp",
       "kind": "custom",
-      "refersTo": "cue-row",
-      "description": "The running order: margin Q-number with a 1px rule, lamp, title and note, source, status, hover-revealed actions. Shows idle, standby, live, incoming, paused and called.",
-      "html": "<div class=\"ds-cues\"><div class=\"ds-cue is-called\"><div class=\"ds-q\">Q1</div><span class=\"ds-lamp\"></span><div class=\"ds-t\"><b>Tavern at dusk</b></div><div class=\"ds-src\">Spotify · 24 songs</div><div class=\"ds-st\">Called</div><div class=\"ds-act\"><button class=\"ds-btn-o\">Standby</button></div></div><div class=\"ds-cue is-live\"><div class=\"ds-q\">Q2</div><span class=\"ds-lamp\"></span><div class=\"ds-t\"><b>The long road</b><i>when they leave town</i></div><div class=\"ds-src\">Spotify · 18 songs</div><div class=\"ds-st\">Live</div><div class=\"ds-act\"><button class=\"ds-btn-o\"></button></div></div><div class=\"ds-cue is-standby\"><div class=\"ds-q\">Q3</div><span class=\"ds-lamp\"></span><div class=\"ds-t\"><b>Ambush</b></div><div class=\"ds-src\">Kenku · 6 tracks</div><div class=\"ds-st\">Standby</div><div class=\"ds-act\"><button class=\"ds-btn-o\">Clear</button></div></div><div class=\"ds-cue is-incoming\"><div class=\"ds-q\">Q4</div><span class=\"ds-lamp\"></span><div class=\"ds-t\"><b>Dragon wakes</b></div><div class=\"ds-src\">Spotify · 12 songs</div><div class=\"ds-st\">Going…</div><div class=\"ds-act\"><button class=\"ds-btn-o\"></button></div></div><div class=\"ds-cue is-paused\"><div class=\"ds-q\">Q5</div><span class=\"ds-lamp\"></span><div class=\"ds-t\"><b>Campfire</b></div><div class=\"ds-src\">Kenku · 9 tracks</div><div class=\"ds-st\">Paused</div><div class=\"ds-act\"><button class=\"ds-btn-o\"></button></div></div><div class=\"ds-cue \"><div class=\"ds-q\">Q6</div><span class=\"ds-lamp\"></span><div class=\"ds-t\"><b>Victory</b></div><div class=\"ds-src\">Spotify · 7 songs</div><div class=\"ds-st\"></div><div class=\"ds-act\"><button class=\"ds-btn-o\">Standby</button></div></div></div>",
-      "css": ".ds-cues{background:#0E1420;font-family:-apple-system,BlinkMacSystemFont,\"Segoe UI\",Roboto,Helvetica,Arial,sans-serif;color:#E8ECF3;width:760px}.ds-cue{display:grid;grid-template-columns:84px 16px minmax(0,1fr) 150px 84px 90px;column-gap:12px;align-items:center;min-height:60px;padding-right:8px;border-bottom:1px solid #222C3E;transition:background-color 180ms cubic-bezier(0.16,1,0.3,1)}.ds-cue:hover{background:rgba(232,236,243,.04)}.ds-q{align-self:stretch;display:flex;align-items:center;justify-content:flex-end;padding-right:12px;border-right:1px solid #2F3A50;font-family:Archivo,-apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif;font-weight:800;font-size:1.25rem;line-height:1;font-variant-numeric:tabular-nums;color:#A9B3C7}.ds-lamp{width:12px;height:12px;border-radius:50%;box-sizing:border-box;border:2px solid #2A3448;background:#2A3448;transition:background-color 180ms cubic-bezier(0.16,1,0.3,1),border-color 180ms cubic-bezier(0.16,1,0.3,1)}.ds-t{min-width:0;padding:8px 0;font-size:.9375rem}.ds-t b{display:block;font-weight:600}.ds-t i{display:block;font-style:normal;font-size:.8125rem;color:#A9B3C7}.ds-src{font-size:.8125rem;color:#A9B3C7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ds-st{font-size:.6875rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#8D99B1}.ds-act{display:flex;justify-content:flex-end}.ds-btn-o{opacity:0;transition:opacity 150ms cubic-bezier(0.16,1,0.3,1);padding:2px 10px;border-radius:6px;border:1px solid #2F3A50;background:transparent;color:#E8ECF3;font:600 .8125rem/1.6 -apple-system,BlinkMacSystemFont,sans-serif;cursor:pointer}.ds-btn-o:empty{display:none}.ds-cue:hover .ds-btn-o,.ds-cue:focus-within .ds-btn-o{opacity:1}.ds-btn-o:hover{border-color:#8D99B1;background:rgba(232,236,243,.06)}.ds-btn-o:focus-visible{outline:2px solid #8FB0FF;outline-offset:2px}.is-standby,.is-standby:hover{background:rgba(242,177,52,.12)}.is-standby .ds-q,.is-standby .ds-st{color:#F2B134}.is-standby .ds-lamp{background:#F2B134;border-color:#F2B134}.is-live,.is-live:hover,.is-incoming,.is-incoming:hover,.is-paused,.is-paused:hover{background:rgba(61,190,122,.12)}.is-live .ds-q,.is-live .ds-st,.is-incoming .ds-q,.is-incoming .ds-st,.is-paused .ds-q,.is-paused .ds-st{color:#3DBE7A}.is-live .ds-lamp,.is-incoming .ds-lamp{background:#3DBE7A;border-color:#3DBE7A}.is-paused .ds-lamp{background:transparent;border-color:#3DBE7A}@keyframes ds-going{0%,100%{opacity:1}50%{opacity:.35}}.is-incoming .ds-lamp{animation:ds-going .9s ease-in-out infinite}@media (prefers-reduced-motion:reduce){.is-incoming .ds-lamp{animation:none}}.is-called .ds-q{color:#8D99B1}.is-called .ds-t b{color:#A9B3C7}"
+      "refersTo": "lamp-live",
+      "description": "One light per playlist: idle, starting (cyan, pulsing), live, paused (hollow), previous (amber).",
+      "html": "<div class=\"ds-lamps\"><span><i class=\"ds-lamp\"></i>Idle</span><span><i class=\"ds-lamp start\"></i>Starting</span><span><i class=\"ds-lamp live\"></i>Live</span><span><i class=\"ds-lamp paused\"></i>Paused</span><span><i class=\"ds-lamp prev\"></i>Previous</span></div>",
+      "css": ".ds-lamp{display:inline-block;width:12px;height:12px;border-radius:50%;box-sizing:border-box;border:2px solid #2A3448;background:#2A3448;flex-shrink:0;transition:background-color 180ms cubic-bezier(0.16,1,0.3,1),border-color 180ms cubic-bezier(0.16,1,0.3,1)}.ds-lamp.sm{width:8px;height:8px;border-width:1.5px}.ds-lamp.start{border-color:#5CCBE6;background:#5CCBE6;animation:ds-pulse .9s ease-in-out infinite}.ds-lamp.live{border-color:#3DBE7A;background:#3DBE7A}.ds-lamp.paused{border-color:#3DBE7A;background:transparent}.ds-lamp.prev{border-color:#F2B134;background:#F2B134}@keyframes ds-pulse{0%,100%{opacity:1}50%{opacity:.35}}@media (prefers-reduced-motion:reduce){.ds-lamp.start{animation:none}}.ds-lamps{display:flex;gap:20px;padding:16px;background:#0E1420;font-family:-apple-system,BlinkMacSystemFont,\"Segoe UI\",Roboto,Helvetica,Arial,sans-serif;font-size:13px;color:#A9B3C7}.ds-lamps span{display:inline-flex;align-items:center;gap:8px}"
     },
     {
-      "name": "Outlined Button",
-      "kind": "button",
-      "refersTo": "button-outlined",
-      "description": "The default secondary action: Standby, Clear, Rename, Delete, Effects.",
-      "html": "<button class=\"ds-btn-out\">Rename</button> <button class=\"ds-btn-out\">Delete</button>",
-      "css": ".ds-btn-out{padding:4px 10px;border-radius:6px;border:1px solid #2F3A50;background:transparent;color:#E8ECF3;font-family:-apple-system,BlinkMacSystemFont,\"Segoe UI\",Roboto,Helvetica,Arial,sans-serif;font-weight:600;font-size:.8125rem;line-height:1.75;cursor:pointer;transition:background-color 150ms cubic-bezier(0.16,1,0.3,1),border-color 150ms cubic-bezier(0.16,1,0.3,1)}.ds-btn-out:hover{border-color:#8D99B1;background:rgba(232,236,243,.06)}.ds-btn-out:focus-visible{outline:2px solid #8FB0FF;outline-offset:2px}"
-    },
-    {
-      "name": "Destructive Confirm",
-      "kind": "button",
-      "refersTo": "button-destructive",
-      "description": "Contained stop-red button, used only to confirm a delete in a dialog.",
-      "html": "<button class=\"ds-btn-text\">Cancel</button> <button class=\"ds-btn-stop\">Delete</button>",
-      "css": ".ds-btn-text,.ds-btn-stop{padding:6px 16px;border-radius:6px;border:0;font-family:-apple-system,BlinkMacSystemFont,\"Segoe UI\",Roboto,Helvetica,Arial,sans-serif;font-weight:600;font-size:.875rem;cursor:pointer;transition:background-color 150ms cubic-bezier(0.16,1,0.3,1)}.ds-btn-text{background:transparent;color:#E8ECF3}.ds-btn-text:hover{background:rgba(232,236,243,.06)}.ds-btn-stop{background:#F0656A;color:#0E1420}.ds-btn-text:focus-visible,.ds-btn-stop:focus-visible{outline:2px solid #8FB0FF;outline-offset:2px}"
-    },
-    {
-      "name": "Effect Tiles",
+      "name": "Library Outline",
       "kind": "custom",
-      "refersTo": "effect-tile",
-      "description": "Soundboard sounds in the effects rail; playing tiles light green with a progress line for one-shots.",
-      "html": "<div class=\"ds-fx\"><button class=\"ds-tile\"><b>Rain on canvas</b><small>Loop</small></button><button class=\"ds-tile is-on\" aria-pressed=\"true\"><b>Door creak</b><small>Playing</small><span style=\"width:40%\"></span></button></div>",
-      "css": ".ds-fx{display:grid;grid-template-columns:repeat(2,160px);gap:8px;padding:20px;background:#0A0F18}.ds-tile{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:64px;padding:10px;text-align:left;border:0;border-radius:6px;background:#141C2B;box-shadow:inset 0 0 0 1px #222C3E;color:#E8ECF3;font-family:-apple-system,BlinkMacSystemFont,\"Segoe UI\",Roboto,Helvetica,Arial,sans-serif;cursor:pointer;transition:background-color 150ms cubic-bezier(0.16,1,0.3,1),box-shadow 150ms cubic-bezier(0.16,1,0.3,1)}.ds-tile:hover{background:#1B2436}.ds-tile:focus-visible{outline:2px solid #8FB0FF;outline-offset:2px}.ds-tile b{font-weight:600;font-size:.8125rem;line-height:1.3}.ds-tile small{font-size:.75rem;color:#8D99B1}.ds-tile.is-on{background:rgba(61,190,122,.12);box-shadow:inset 0 0 0 1px #3DBE7A}.ds-tile.is-on:hover{background:rgba(61,190,122,.18)}.ds-tile.is-on small{color:#3DBE7A}.ds-tile span{position:absolute;left:0;bottom:0;height:2px;background:#3DBE7A}"
+      "refersTo": "library-row",
+      "description": "Folder rows in Archivo, playlist rows with lamp, detail and status; 22px indent with a strong guide rule; the whole row plays.",
+      "html": "<div class=\"ds-lib\"><div class=\"ds-row ds-folder\" tabindex=\"0\"><span class=\"ds-chev open\">›</span><i class=\"ds-lamp\" style=\"visibility:hidden\"></i><b>Combat</b><span class=\"ds-detail\">3 playlists</span><span></span></div><div class=\"ds-kids\"><div class=\"ds-row l1 live\" tabindex=\"0\"><span></span><i class=\"ds-lamp live\"></i><span class=\"ds-t\">Boss fight</span><span class=\"ds-detail\">48 tracks</span><span class=\"ds-status\" style=\"color:#3DBE7A\">Live</span></div><div class=\"ds-row l1 start\" tabindex=\"0\"><span></span><i class=\"ds-lamp start\"></i><span class=\"ds-t\">Skirmish</span><span class=\"ds-detail\">31 tracks</span><span class=\"ds-status\" style=\"color:#5CCBE6\">Starting</span></div><div class=\"ds-row l1\" tabindex=\"0\"><span></span><i class=\"ds-lamp\"></i><span class=\"ds-t\">Ambush</span><span class=\"ds-detail\">22 tracks</span><span></span></div></div><div class=\"ds-row ds-folder ds-top\" tabindex=\"0\"><span class=\"ds-chev\">›</span><i class=\"ds-lamp prev\"></i><b>Tavern</b><span class=\"ds-detail\">5 playlists</span><span class=\"ds-status\" style=\"color:#F2B134\">Previous</span></div></div>",
+      "css": ".ds-lamp{display:inline-block;width:12px;height:12px;border-radius:50%;box-sizing:border-box;border:2px solid #2A3448;background:#2A3448;flex-shrink:0;transition:background-color 180ms cubic-bezier(0.16,1,0.3,1),border-color 180ms cubic-bezier(0.16,1,0.3,1)}.ds-lamp.sm{width:8px;height:8px;border-width:1.5px}.ds-lamp.start{border-color:#5CCBE6;background:#5CCBE6;animation:ds-pulse .9s ease-in-out infinite}.ds-lamp.live{border-color:#3DBE7A;background:#3DBE7A}.ds-lamp.paused{border-color:#3DBE7A;background:transparent}.ds-lamp.prev{border-color:#F2B134;background:#F2B134}@keyframes ds-pulse{0%,100%{opacity:1}50%{opacity:.35}}@media (prefers-reduced-motion:reduce){.ds-lamp.start{animation:none}}.ds-status{font-family:-apple-system,BlinkMacSystemFont,\"Segoe UI\",Roboto,Helvetica,Arial,sans-serif;font-size:11px;font-weight:700;line-height:1;letter-spacing:.08em;text-transform:uppercase}.ds-lib{background:#0E1420;color:#E8ECF3;font-family:-apple-system,BlinkMacSystemFont,\"Segoe UI\",Roboto,Helvetica,Arial,sans-serif;font-size:15px;padding:8px 16px;width:560px}.ds-row{display:grid;grid-template-columns:18px 14px minmax(0,1fr) auto 84px;align-items:center;column-gap:10px;min-height:40px;padding:0 8px;border-radius:6px;cursor:pointer;transition:background-color 150ms cubic-bezier(0.16,1,0.3,1)}.ds-row:hover{background:rgba(232,236,243,.04)}.ds-row:focus-visible{outline:2px solid #8FB0FF;outline-offset:-2px}.ds-row .ds-status{text-align:right}.ds-row.l1{padding-left:30px}.ds-row.live{background:rgba(61,190,122,.12)}.ds-row.live:hover{background:rgba(61,190,122,.18)}.ds-row.start{background:rgba(92,203,230,.12)}.ds-folder{min-height:44px}.ds-folder b{font-family:Archivo,-apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif;font-weight:800;font-size:17px;line-height:1.3}.ds-top{border-top:1px solid #222C3E}.ds-t{font-weight:500}.ds-detail{font-size:13px;color:#8D99B1}.ds-chev{color:#8D99B1;font-size:18px;transition:transform 200ms cubic-bezier(0.16,1,0.3,1)}.ds-chev.open{transform:rotate(90deg)}.ds-kids{position:relative}.ds-kids:before{content:\"\";position:absolute;top:0;bottom:8px;left:16px;width:1px;background:#2F3A50}"
     },
     {
-      "name": "Text Field",
-      "kind": "input",
-      "refersTo": "input",
-      "description": "Inline setlist name field and other inputs: raised fill, strong rule stroke.",
-      "html": "<input class=\"ds-input\" placeholder=\"Dragonfall · Session 14\">",
-      "css": ".ds-input{width:280px;padding:8.5px 14px;border-radius:6px;border:1px solid #2F3A50;background:#141C2B;color:#E8ECF3;caret-color:#8FB0FF;font-family:-apple-system,BlinkMacSystemFont,\"Segoe UI\",Roboto,Helvetica,Arial,sans-serif;font-size:.9375rem}.ds-input::placeholder{color:#8D99B1}.ds-input:hover{border-color:#8D99B1}.ds-input:focus-visible{outline:2px solid #8FB0FF;outline-offset:2px}.ds-input::selection{background:rgba(143,176,255,.32)}"
+      "name": "Recent Chip",
+      "kind": "chip",
+      "refersTo": "recent-chip",
+      "description": "32px chips in the Recent strip; a lit chip drops its stroke and takes its lamp's wash.",
+      "html": "<div class=\"ds-recent\"><span class=\"ds-status ds-rl\">Recent</span><button class=\"ds-chip live\"><i class=\"ds-lamp sm live\"></i>Boss fight</button><button class=\"ds-chip\"><i class=\"ds-lamp sm prev\"></i>Tavern night</button><button class=\"ds-chip\"><i class=\"ds-lamp sm\"></i>Forest walk</button></div>",
+      "css": ".ds-lamp{display:inline-block;width:12px;height:12px;border-radius:50%;box-sizing:border-box;border:2px solid #2A3448;background:#2A3448;flex-shrink:0;transition:background-color 180ms cubic-bezier(0.16,1,0.3,1),border-color 180ms cubic-bezier(0.16,1,0.3,1)}.ds-lamp.sm{width:8px;height:8px;border-width:1.5px}.ds-lamp.start{border-color:#5CCBE6;background:#5CCBE6;animation:ds-pulse .9s ease-in-out infinite}.ds-lamp.live{border-color:#3DBE7A;background:#3DBE7A}.ds-lamp.paused{border-color:#3DBE7A;background:transparent}.ds-lamp.prev{border-color:#F2B134;background:#F2B134}@keyframes ds-pulse{0%,100%{opacity:1}50%{opacity:.35}}@media (prefers-reduced-motion:reduce){.ds-lamp.start{animation:none}}.ds-status{font-family:-apple-system,BlinkMacSystemFont,\"Segoe UI\",Roboto,Helvetica,Arial,sans-serif;font-size:11px;font-weight:700;line-height:1;letter-spacing:.08em;text-transform:uppercase}.ds-recent{display:flex;align-items:center;gap:6px;padding:14px 16px;background:#0E1420;border-bottom:1px solid #222C3E}.ds-rl{color:#8D99B1;margin-right:6px}.ds-chip{display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 12px 0 10px;border:1px solid #222C3E;border-radius:6px;background:#141C2B;color:#E8ECF3;font-family:-apple-system,BlinkMacSystemFont,\"Segoe UI\",Roboto,Helvetica,Arial,sans-serif;font-size:13px;font-weight:600;cursor:pointer;transition:background-color 150ms cubic-bezier(0.16,1,0.3,1),border-color 150ms cubic-bezier(0.16,1,0.3,1)}.ds-chip:hover{background:#1B2436;border-color:#2F3A50}.ds-chip.live{background:rgba(61,190,122,.12);border-color:transparent}.ds-chip:focus-visible{outline:2px solid #8FB0FF;outline-offset:2px}"
     },
     {
-      "name": "Menu",
+      "name": "Back Button",
+      "kind": "button",
+      "refersTo": "back-button",
+      "description": "Back to the previous playlist: amber undo icon, Back to caption with B keycap, the title. Amber wash on hover.",
+      "html": "<div class=\"ds-wrap\"><button class=\"ds-back\"><svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"#F2B134\"><path d=\"M12.5 8c-2.65 0-5.05.99-6.9 2.6L3.71 8.71A.996.996 0 0 0 2 9.41V15c0 .55.45 1 1 1h5.59c.89 0 1.34-1.08.71-1.71l-1.91-1.91c1.39-1.16 3.16-1.88 5.12-1.88 3.16 0 5.89 1.84 7.19 4.5.27.56.91.84 1.5.64.71-.23 1.07-1.04.75-1.72C20.23 10.42 16.65 8 12.5 8z\"/></svg><span><span class=\"ds-cap\">Back to <kbd class=\"ds-kbd\">B</kbd></span><span class=\"ds-bt\">Tavern night</span></span></button><button class=\"ds-back\" disabled><svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"#2A3448\"><path d=\"M12.5 8c-2.65 0-5.05.99-6.9 2.6L3.71 8.71A.996.996 0 0 0 2 9.41V15c0 .55.45 1 1 1h5.59c.89 0 1.34-1.08.71-1.71l-1.91-1.91c1.39-1.16 3.16-1.88 5.12-1.88 3.16 0 5.89 1.84 7.19 4.5.27.56.91.84 1.5.64.71-.23 1.07-1.04.75-1.72C20.23 10.42 16.65 8 12.5 8z\"/></svg><span><span class=\"ds-bt\">Nothing to go back to</span></span></button></div>",
+      "css": ".ds-wrap{display:flex;gap:12px;padding:16px;background:#0A0F18}.ds-back{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:10px;align-items:center;height:52px;min-width:160px;max-width:240px;padding:0 14px 0 12px;border:1px solid #2F3A50;border-radius:6px;background:transparent;color:#E8ECF3;text-align:left;font-family:-apple-system,BlinkMacSystemFont,\"Segoe UI\",Roboto,Helvetica,Arial,sans-serif;cursor:pointer;transition:background-color 150ms cubic-bezier(0.16,1,0.3,1),border-color 150ms cubic-bezier(0.16,1,0.3,1)}.ds-back:hover:not(:disabled){background:rgba(242,177,52,.12);border-color:rgba(242,177,52,.45)}.ds-back:focus-visible{outline:2px solid #8FB0FF;outline-offset:2px}.ds-back:disabled{color:#8D99B1;cursor:default}.ds-cap{display:flex;align-items:center;gap:6px;font-size:12px;line-height:1.4;color:#8D99B1}.ds-bt{display:block;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ds-kbd{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 4px;box-sizing:border-box;border:1px solid #2F3A50;border-bottom-width:2px;border-radius:4px;font:inherit;font-size:11px;font-weight:500}"
+    },
+    {
+      "name": "Player Bar",
       "kind": "custom",
-      "refersTo": "menu",
-      "description": "Floating menu on raised-high with a strong rule border and the one floating shadow.",
-      "html": "<div class=\"ds-menu\" role=\"menu\"><div class=\"ds-mi\" tabindex=\"0\">Open playlist</div><div class=\"ds-mi\" tabindex=\"0\">Edit note</div><div class=\"ds-mi\" tabindex=\"0\">Move up</div><div class=\"ds-mi ds-stop\" tabindex=\"0\">Remove cue</div></div>",
-      "css": ".ds-menu{width:180px;padding:8px 0;background:#1B2436;border:1px solid #2F3A50;border-radius:6px;box-shadow:0 12px 32px rgba(0,0,0,.45);font-family:-apple-system,BlinkMacSystemFont,\"Segoe UI\",Roboto,Helvetica,Arial,sans-serif;font-size:.9375rem;color:#E8ECF3}.ds-mi{padding:6px 16px;cursor:pointer}.ds-mi:hover{background:rgba(232,236,243,.06)}.ds-mi:focus-visible{outline:2px solid #8FB0FF;outline-offset:-2px}.ds-stop{color:#F0656A}"
+      "refersTo": "player-bar",
+      "description": "Fixed bottom bar on ink panel: cover, song, lamp + playlist subtitle, seek; transport with the solid play circle; Back; volume.",
+      "html": "<div class=\"ds-bar\"><div class=\"ds-now\"><div class=\"ds-cover\"></div><div class=\"ds-txt\"><div class=\"ds-song\">The Dragon Wakes</div><div class=\"ds-sub\"><i class=\"ds-lamp sm live\"></i><b>Boss fight</b><span>· Two Steps From Hell</span></div><div class=\"ds-seek\"><span>1:12</span><div class=\"ds-rail\"><div class=\"ds-fill\"></div></div><span>-2:40</span></div></div></div><div class=\"ds-tx\"><button class=\"ds-ib\">⏮</button><button class=\"ds-play\" aria-label=\"pause\"><svg viewBox=\"0 0 24 24\" width=\"22\" height=\"22\" fill=\"#0E1420\"><path d=\"M8 19c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2s-2 .9-2 2v10c0 1.1.9 2 2 2zm6-12v10c0 1.1.9 2 2 2s2-.9 2-2V7c0-1.1-.9-2-2-2s-2 .9-2 2z\"/></svg></button><button class=\"ds-ib\">⏭</button></div></div>",
+      "css": ".ds-lamp{display:inline-block;width:12px;height:12px;border-radius:50%;box-sizing:border-box;border:2px solid #2A3448;background:#2A3448;flex-shrink:0;transition:background-color 180ms cubic-bezier(0.16,1,0.3,1),border-color 180ms cubic-bezier(0.16,1,0.3,1)}.ds-lamp.sm{width:8px;height:8px;border-width:1.5px}.ds-lamp.start{border-color:#5CCBE6;background:#5CCBE6;animation:ds-pulse .9s ease-in-out infinite}.ds-lamp.live{border-color:#3DBE7A;background:#3DBE7A}.ds-lamp.paused{border-color:#3DBE7A;background:transparent}.ds-lamp.prev{border-color:#F2B134;background:#F2B134}@keyframes ds-pulse{0%,100%{opacity:1}50%{opacity:.35}}@media (prefers-reduced-motion:reduce){.ds-lamp.start{animation:none}}.ds-bar{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:24px;padding:12px 28px;background:#0A0F18;border-top:1px solid #222C3E;color:#E8ECF3;font-family:-apple-system,BlinkMacSystemFont,\"Segoe UI\",Roboto,Helvetica,Arial,sans-serif;width:640px}.ds-now{display:flex;gap:12px;align-items:center;min-width:0}.ds-cover{width:48px;height:48px;border-radius:6px;background:#1B2436;flex-shrink:0}.ds-txt{flex:1;min-width:0}.ds-song{font-size:13px;font-weight:600}.ds-sub{display:flex;align-items:center;gap:6px;font-size:12px;color:#A9B3C7}.ds-sub b{color:#E8ECF3;font-weight:600}.ds-seek{display:flex;align-items:center;gap:12px;font-size:12px;font-weight:500;color:#A9B3C7;font-variant-numeric:tabular-nums}.ds-rail{flex:1;height:4px;border-radius:2px;background:#2A3448}.ds-fill{width:35%;height:100%;border-radius:2px;background:#3DBE7A}.ds-tx{display:flex;align-items:center;gap:8px}.ds-ib{background:none;border:0;color:#E8ECF3;font-size:16px;border-radius:6px;padding:6px;cursor:pointer}.ds-ib:hover{background:rgba(232,236,243,.06)}.ds-play{width:40px;height:40px;border-radius:50%;border:0;background:#E8ECF3;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background-color 150ms cubic-bezier(0.16,1,0.3,1)}.ds-play:hover{background:#fff}.ds-play:focus-visible,.ds-ib:focus-visible{outline:2px solid #8FB0FF;outline-offset:2px}"
     },
     {
-      "name": "Side Nav Item",
+      "name": "Nav Rows",
       "kind": "nav",
-      "refersTo": "nav-item-selected",
-      "description": "Shell drawer list items: inset 8px, 6px corners, raised-high when selected. Theme-only; the shell is not yet restyled.",
-      "html": "<nav class=\"ds-nav\"><a class=\"ds-ni is-sel\" href=\"#\">Kenku Player</a><a class=\"ds-ni\" href=\"#\">YouTube</a><a class=\"ds-ni\" href=\"#\">Settings</a></nav>",
-      "css": ".ds-nav{width:240px;padding:4px 0;background:#0A0F18;font-family:-apple-system,BlinkMacSystemFont,\"Segoe UI\",Roboto,Helvetica,Arial,sans-serif;}.ds-ni{display:block;margin:2px 8px;padding:8px 16px;border-radius:6px;color:#E8ECF3;text-decoration:none;font-size:.9375rem}.ds-ni:hover{background:rgba(232,236,243,.06)}.ds-ni.is-sel{background:#1B2436}.ds-ni:focus-visible{outline:2px solid #8FB0FF;outline-offset:2px}"
+      "refersTo": "nav-row-selected",
+      "description": "Sidebar rows: 36px, inset 8px; idle secondary, hover raised, selected raised-high at 600; small-caps section heading with +.",
+      "html": "<nav class=\"ds-side\"><a class=\"ds-nav sel\" href=\"#\">Library</a><a class=\"ds-nav\" href=\"#\">Local playlists</a><a class=\"ds-nav\" href=\"#\">Effects</a><div class=\"ds-head\"><h2>Web</h2><button class=\"ds-plus\" aria-label=\"New page\">+</button></div><a class=\"ds-nav\" href=\"#\">D&amp;D Beyond</a></nav>",
+      "css": ".ds-side{width:240px;padding:8px 0;background:#0E1420;font-family:-apple-system,BlinkMacSystemFont,\"Segoe UI\",Roboto,Helvetica,Arial,sans-serif}.ds-nav{display:flex;align-items:center;height:36px;margin:0 8px;padding:0 4px 0 10px;border-radius:6px;font-size:14px;font-weight:500;color:#A9B3C7;text-decoration:none;transition:background-color 150ms cubic-bezier(0.16,1,0.3,1)}.ds-nav:hover{background:#141C2B;color:#E8ECF3}.ds-nav.sel{background:#1B2436;color:#E8ECF3;font-weight:600}.ds-nav:focus-visible{outline:2px solid #8FB0FF;outline-offset:-2px}.ds-head{display:flex;align-items:center;justify-content:space-between;height:32px;margin:16px 0 2px;padding:0 10px 0 18px}.ds-head h2{margin:0;font-size:11px;font-weight:700;line-height:1;letter-spacing:.08em;text-transform:uppercase;color:#8D99B1}.ds-plus{background:none;border:0;color:#A9B3C7;border-radius:6px;width:28px;height:28px;cursor:pointer}.ds-plus:hover{background:rgba(232,236,243,.06)}"
+    },
+    {
+      "name": "Output Picker",
+      "kind": "custom",
+      "refersTo": "output-picker",
+      "description": "Docked at the sidebar foot: headphones, channel over server, connection dot, chevron; menu opens upward.",
+      "html": "<div class=\"ds-op\"><button class=\"ds-pick\"><svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"#A9B3C7\"><path d=\"M12 3a9 9 0 0 0-9 9v7c0 1.1.9 2 2 2h1c1.1 0 2-.9 2-2v-4c0-1.1-.9-2-2-2H5v-1a7 7 0 0 1 14 0v1h-1c-1.1 0-2 .9-2 2v4c0 1.1.9 2 2 2h1c1.1 0 2-.9 2-2v-7a9 9 0 0 0-9-9z\"/></svg><span class=\"ds-oc\"><span class=\"ds-on\">Game night</span><span class=\"ds-os\">The Guild Hall</span></span><i class=\"ds-dot\"></i><span class=\"ds-ch\">⌄</span></button></div>",
+      "css": ".ds-op{width:224px;padding:8px;background:#0E1420;border-top:1px solid #222C3E;font-family:-apple-system,BlinkMacSystemFont,\"Segoe UI\",Roboto,Helvetica,Arial,sans-serif}.ds-pick{width:100%;display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;column-gap:10px;height:52px;padding:0 8px 0 10px;border:1px solid #2F3A50;border-radius:6px;background:transparent;color:#E8ECF3;text-align:left;cursor:pointer;transition:background-color 150ms cubic-bezier(0.16,1,0.3,1)}.ds-pick:hover{background:#1B2436}.ds-pick:focus-visible{outline:2px solid #8FB0FF;outline-offset:2px}.ds-oc{min-width:0;line-height:1.25}.ds-on{display:block;font-size:13px;font-weight:600}.ds-os{display:block;font-size:12px;color:#8D99B1}.ds-dot{width:8px;height:8px;border-radius:50%;background:#3DBE7A}.ds-ch{color:#8D99B1}"
+    },
+    {
+      "name": "Search Field",
+      "kind": "input",
+      "refersTo": "search-field",
+      "description": "38px raised field with a strong stroke, ⌘ K keycaps; running-light stroke on focus.",
+      "html": "<label class=\"ds-search\"><svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"#8D99B1\"><path d=\"M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z\"/></svg><input placeholder=\"Find a playlist\"><kbd class=\"ds-kc\">⌘</kbd><kbd class=\"ds-kc\">K</kbd></label>",
+      "css": ".ds-search{display:flex;align-items:center;gap:8px;width:400px;height:38px;padding:0 10px 0 12px;box-sizing:border-box;background:#141C2B;border:1px solid #2F3A50;border-radius:6px;transition:border-color 150ms cubic-bezier(0.16,1,0.3,1)}.ds-search:hover{border-color:#8D99B1}.ds-search:focus-within{border-color:#8FB0FF}.ds-search input{flex:1;min-width:0;background:none;border:0;outline:0;color:#E8ECF3;font-family:-apple-system,BlinkMacSystemFont,\"Segoe UI\",Roboto,Helvetica,Arial,sans-serif;font-size:15px;caret-color:#8FB0FF}.ds-search input::placeholder{color:#8D99B1;opacity:1}.ds-kc{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 5px;box-sizing:border-box;border:1px solid #2F3A50;border-bottom-width:2px;border-radius:4px;font-family:-apple-system,BlinkMacSystemFont,\"Segoe UI\",Roboto,Helvetica,Arial,sans-serif;font-size:11px;font-weight:500;color:#8D99B1}"
+    },
+    {
+      "name": "Settings Row",
+      "kind": "custom",
+      "refersTo": "settings-row",
+      "description": "Label and help on the left, control on the right, 18px vertical padding, 1px rule between rows.",
+      "html": "<div class=\"ds-set\"><h2>Playback</h2><div class=\"ds-srow\"><div><label class=\"ds-sl\">Fade between playlists</label><p class=\"ds-sh\">Crossfade when you switch moods so the change isn’t abrupt.</p></div><span class=\"ds-sw on\"></span></div><div class=\"ds-srow\"><div><label class=\"ds-sl\">Remote control</label><p class=\"ds-sh\">Let a phone on the same network play and pause.</p></div><span class=\"ds-sw\"></span></div></div>",
+      "css": ".ds-set{width:560px;padding:16px;background:#0E1420;color:#E8ECF3;font-family:-apple-system,BlinkMacSystemFont,\"Segoe UI\",Roboto,Helvetica,Arial,sans-serif}.ds-set h2{margin:0;padding-bottom:12px;border-bottom:1px solid #2F3A50;font-family:Archivo,-apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif;font-weight:800;font-size:24px;line-height:1.2;letter-spacing:-.01em}.ds-srow{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:32px;padding:18px 0;border-bottom:1px solid #222C3E}.ds-sl{display:block;font-size:15px;font-weight:600}.ds-sh{margin:4px 0 0;max-width:520px;font-size:13px;line-height:1.45;color:#A9B3C7}.ds-sw{width:34px;height:14px;border-radius:7px;background:#2A3448;position:relative}.ds-sw:after{content:\"\";position:absolute;top:-3px;left:0;width:20px;height:20px;border-radius:50%;background:#A9B3C7}.ds-sw.on{background:rgba(61,190,122,.5)}.ds-sw.on:after{left:14px;background:#3DBE7A}"
+    },
+    {
+      "name": "Buttons",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Contained primary (Connect) in GO green with ground text; outlined secondary with a strong stroke.",
+      "html": "<div class=\"ds-btns\"><button class=\"ds-btn pri\">Connect</button><button class=\"ds-btn out\">Set up folders</button></div>",
+      "css": ".ds-btns{display:flex;gap:12px;padding:16px;background:#0E1420}.ds-btn{height:36px;padding:0 16px;border-radius:6px;font-family:-apple-system,BlinkMacSystemFont,\"Segoe UI\",Roboto,Helvetica,Arial,sans-serif;font-size:14px;font-weight:600;cursor:pointer;transition:background-color 150ms cubic-bezier(0.16,1,0.3,1),border-color 150ms cubic-bezier(0.16,1,0.3,1)}.ds-btn.pri{border:0;background:#3DBE7A;color:#0E1420}.ds-btn.pri:hover{background:#52CC8B}.ds-btn.out{background:transparent;border:1px solid #2F3A50;color:#E8ECF3}.ds-btn.out:hover{border-color:#8D99B1;background:rgba(232,236,243,.06)}.ds-btn:focus-visible{outline:2px solid #8FB0FF;outline-offset:2px}"
     }
   ],
   "narrative": {
-    "northStar": "The Prompt Book",
-    "overview": "The GM calls the show. The main surface is a stage manager's prompt book: a running order of numbered cues, each one a mood, with a margin column that carries the Q-number and a cue light. A cue sits dark, gets put on standby in amber, and goes green on GO. Everything else in the room stays in the dark blue of running lights so the lamps can be read at a glance from beside a VTT and a Discord window.\n\nThe system is flat and quiet. Depth comes from three navy ink layers and 1px rules, never from shadows on resting surfaces. Color is a signal, not decoration: if something is colored, it is telling the GM what the players hear or what fires next. The type does the same split. A heavy grotesk (Archivo 800) marks the things a GM calls out loud, the Q-numbers and GO, and the platform sans carries everything that is read rather than called.\n\nIt replaces a stock Material dark theme (lavender accent, 16px corners on everything, elevation shadows, cover-art tiles) that read as a generic media library. That look is an anti-reference.",
+    "northStar": "The Mood Console",
+    "overview": "A GM's audio console built around their Spotify library. The home is the library itself, sorted into the GM's own mood folders, and a playlist plays the moment it is clicked. Every playlist carries a lamp, so the GM can tell from beside a VTT and a Discord window what the players hear, what is starting, and what was on before. The step back to that previous playlist is always one key away (B), with an amber Back button in the player bar.\n\nThe system is flat and quiet. Depth comes from navy ink layers and 1px rules, never from shadows on resting surfaces. Color is a signal, not decoration: if something has a hue, it is telling the GM what is playing, what is starting, or where Back goes. Type splits the same way. A heavy grotesk (Archivo 800) names the places you go (page titles, settings sections, top-level mood folders), and the platform sans carries everything you read or act on.\n\nIt replaces a stock Material dark theme (lavender accent, 16px corners on everything, elevation shadows, cover-art tiles) that read as a generic media library. That look is an anti-reference. Cover art appears only where it helps recognition: in the Grid view's cards and on the player bar.",
     "keyCharacteristics": [
-      "Navy ink ground in three layers, with a cooler, darker panel for side rails and the GO bar",
-      "Color only from flat cue lamps: amber standby, green GO/live, red stop; one blue running light for focus and selection",
-      "Archivo 800 for Q-numbers, the GO label and page titles; platform sans for everything else",
-      "A prompt-book margin column with a 1px rule, 1px rules between cues, 6px corners",
+      "Navy ink ground in layers, with a cooler, darker panel for the player bar",
+      "Color only from flat lamps: cyan starting, green live, hollow green paused, amber previous (where Back returns), red stop; one pale blue running light for focus and selection",
+      "Archivo 800 for page titles, settings sections and top-level folder names; platform sans for everything else",
+      "The library as a folding outline: 1px guide rules at each indent, lamps carried up to collapsed folders",
+      "6px corners, 1px rules, small-caps status labels",
       "Motion only on state changes: 150 to 240ms expo-out, with a pulse while audio is starting",
-      "Space is GO; the playhead advances after each GO; arrow keys arm cues"
+      "Space pauses and resumes, B goes back, ⌘K finds a playlist"
     ],
     "rules": [
       {
         "name": "The Lamps Only Rule",
-        "body": "Color comes only from the lamps on a navy ink ground. Green means live or GO, amber means standby, red means stop or destroy. Nothing else on screen gets a hue, and a lamp color is never used for decoration or branding.",
+        "body": "Color comes only from the lamps on a navy ink ground. Cyan means starting, green means live (hollow when paused), amber means previous and Back, red means stop or destroy. Nothing else gets a hue, and a lamp color is never used for decoration or branding.",
         "section": "colors"
       },
       {
         "name": "The Running Light Rule",
-        "body": "The blue running light marks where the keyboard is (focus, caret, selection) and nothing else.",
+        "body": "The pale blue running light marks where the keyboard is (focus, caret, selection, the active search result) and nothing else. Starting cyan is a lamp, not a focus color; never swap them.",
         "section": "colors"
       },
       {
         "name": "The 4.5 Floor Rule",
-        "body": "Every text token (text, secondary, muted) and every lamp used as text clears 4.5:1 on ground, panel, raised and raised-high. Muted text bottoms out at 5.4:1 on raised-high; stop red at 5.0:1. Do not add a dimmer text color or use opacity to fade text; MUI's disabled opacity is overridden for the same reason.",
+        "body": "Every text token and every lamp used as text clears 4.5:1 on ground, panel, raised and raised-high. Muted text bottoms out at 5.4:1 on raised-high, stop red at 5.0:1, starting cyan and previous amber at 8.2:1. Do not add a dimmer text color or use opacity to fade text; MUI's disabled text maps to muted for the same reason.",
         "section": "colors"
       },
       {
-        "name": "The Called Aloud Rule",
-        "body": "Archivo 800 is for Q-numbers, the GO label and h1 to h4 page titles. Labels, data, buttons, status text and everything else use the platform sans. If you wouldn't say it into a headset, it isn't in Archivo.",
+        "name": "The Place Names Rule",
+        "body": "Archivo 800 is for page titles, settings sections and top-level folder names: the places a GM goes. Playlist titles, nested folders, labels, data, buttons and status text use the platform sans.",
         "section": "typography"
       },
       {
         "name": "The Rules Not Shadows Rule",
-        "body": "Separation on the page comes from 1px rules and ink layers. A shadow means the surface is floating above the page (menu, autocomplete, dialog) and is never used on rows, cards, tiles, bars or buttons.",
+        "body": "Separation on the page comes from 1px rules and ink layers. A shadow means the surface is floating above the page (menu, autocomplete, dialog) and is never used on rows, cards, chips, bars or buttons.",
         "section": "elevation"
       },
       {
-        "name": "The Margin Column Rule",
-        "body": "The prompt-book margin is an 84px column, right-aligned, holding the Q-number (and a drag handle on hover in a setlist), closed by a 1px strong rule that runs the full row height. Lamps sit just outside it.",
+        "name": "The Guide Rule",
+        "body": "Nesting is drawn, not just indented: every open folder runs a 1px strong rule down the left of its children (List, Columns) or along its left edge (Grid). Indents are 22px a level in List and 16px in Columns.",
         "section": "shapes"
       }
     ],
     "dos": [
-      "Do take color only from the lamps: GO green for live and GO, standby amber for armed, stop red for destructive actions and errors, on the navy ink layers.",
-      "Do show cue state with the lamp, the Q-number color and the status label together: idle unlit, standby amber, incoming green pulsing (steady under reduced motion), live green, paused hollow green, called dimmed.",
-      "Do keep Space as GO for the standby cue, advance standby to the next cue in the running order after each GO, and let ↑ / ↓ arm cues.",
-      "Do set Q-numbers and the GO label in Archivo 800 with tabular figures, and nothing else outside h1 to h4.",
-      "Do separate with 1px rules (rule between cues, rule-strong for the number margin and header) and use the 6px radius.",
-      "Do animate only state changes, at 150 to 240ms with the expo-out ease (cubic-bezier(0.16, 1, 0.3, 1)), and give every animation a reduced-motion fallback.",
-      "Do keep every text token at 4.5:1 or better on ground, panel, raised and raised-high, and override any library default (such as disabled opacity) that would drop below it.",
-      "Do reveal row actions on hover and focus-within, and keep them visible when the device has no hover.",
-      "Do make the whole cue row the GO target, and keep GO reachable above any drawer or overlay."
+      "**Do** take color only from the lamps: cyan for starting, green for live and paused (hollow), amber for previous and Back, red for destructive actions and errors, on the navy ink layers.",
+      "**Do** show playback state with the lamp, the status label and the row wash together, and carry the lamp up to a collapsed folder.",
+      "**Do** keep Back one key away (B) and amber, and keep Space as pause/resume.",
+      "**Do** make the whole row the play target, short of its actions, and let a second click pause or resume the live playlist.",
+      "**Do** set page titles, settings sections and top-level folder names in Archivo 800, and nothing else.",
+      "**Do** separate with 1px rules (rule between rows and sections, rule-strong for sticky headers, strokes and indent guides) and use the 6px radius, 4px for pieces nested inside it.",
+      "**Do** animate only state changes, at 150 to 240ms with the expo-out ease (cubic-bezier(0.16, 1, 0.3, 1)), and give every animation a reduced-motion fallback.",
+      "**Do** keep every text token at 4.5:1 or better on ground, panel, raised and raised-high, and override any library default (such as disabled opacity) that would drop below it.",
+      "**Do** reveal row actions on hover and focus-within, and keep them visible when the device has no hover.",
+      "**Do** pad every scrolling page by the player bar's height so its last row clears the bar."
     ],
     "donts": [
-      "Don't put cover art in cue rows.",
-      "Don't use eyebrows or kickers above headings.",
-      "Don't use gradient text.",
-      "Don't use colored left borders or side stripes to mark state; state lives in the lamp, the number and the row wash.",
-      "Don't use the display font (Archivo) in labels, buttons, data or status text.",
-      "Don't put shadows on anything except menus, autocomplete listboxes and dialogs.",
-      "Don't add glow to lamps or use a lamp color decoratively.",
-      "Don't use the running-light blue as a fill or a state color.",
-      "Don't bring back the old stock-Material recipe: lavender accent, 16px corners on everything, elevation-shadowed cards, gradients over cover art."
+      "**Don't** put cover art in List or Columns rows; covers belong to Grid cards and the player bar.",
+      "**Don't** use eyebrows or kickers above headings.",
+      "**Don't** use gradient text.",
+      "**Don't** use colored left borders or side stripes to mark state; state lives in the lamp, the label and the row wash. The 1px strong guide rule for nesting is neutral, never a lamp color.",
+      "**Don't** use the display font (Archivo) in playlist titles, labels, buttons, data or status text.",
+      "**Don't** put shadows on anything except menus, autocomplete listboxes and dialogs.",
+      "**Don't** add glow to lamps or use a lamp color decoratively.",
+      "**Don't** use the running-light blue as a fill or a state color, or the starting cyan as a focus color.",
+      "**Don't** bring back the old stock-Material recipe: lavender accent, 16px corners on everything, elevation-shadowed cards, gradients over cover art."
     ]
   }
 }

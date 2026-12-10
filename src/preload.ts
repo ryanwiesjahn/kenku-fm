@@ -23,7 +23,8 @@ type Channel =
   | "BROWSER_VIEW_MEDIA_PAUSED"
   | "BROWSER_VIEW_NEW_TAB"
   | "BROWSER_VIEW_CLOSE_TAB"
-  | "PLAYER_REMOTE_ENABLED";
+  | "PLAYER_REMOTE_ENABLED"
+  | "PLAYER_LOCATION";
 
 const validChannels: Channel[] = [
   "ERROR",
@@ -44,6 +45,7 @@ const validChannels: Channel[] = [
   "BROWSER_VIEW_NEW_TAB",
   "BROWSER_VIEW_CLOSE_TAB",
   "PLAYER_REMOTE_ENABLED",
+  "PLAYER_LOCATION",
 ];
 
 // Capture audio when new views are loaded
@@ -143,6 +145,10 @@ const api = {
   },
   playerStopRemote: () => {
     ipcRenderer.send("PLAYER_STOP_REMOTE");
+  },
+  /** Shows a page of the player view, such as /playlists */
+  playerNavigate: (path: string) => {
+    ipcRenderer.send("PLAYER_NAVIGATE", path);
   },
   playerSetTransition: (transition: PlaylistTransition) => {
     ipcRenderer.send("PLAYER_SET_TRANSITION", transition);

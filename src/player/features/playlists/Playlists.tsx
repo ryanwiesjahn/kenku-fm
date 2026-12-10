@@ -9,7 +9,6 @@ import IconButton from "@mui/material/IconButton";
 import AddRounded from "@mui/icons-material/AddCircleRounded";
 import Tooltip from "@mui/material/Tooltip";
 import Backdrop from "@mui/material/Backdrop";
-import Back from "@mui/icons-material/ChevronLeftRounded";
 import styled from "@mui/material/styles/styled";
 
 import {
@@ -128,11 +127,8 @@ export function Playlists({ onPlay }: PlaylistsProps) {
           justifyContent="space-between"
           alignItems="center"
         >
-          <IconButton onClick={() => navigate(-1)} sx={{ mr: "40px" }}>
-            <Back />
-          </IconButton>
           <Typography variant="h3" noWrap>
-            Playlists
+            Local playlists
           </Typography>
           <Tooltip title="Add Playlist">
             <IconButton onClick={() => setAddOpen(true)}>

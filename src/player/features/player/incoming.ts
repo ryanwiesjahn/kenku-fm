@@ -3,16 +3,16 @@ import { keyframes } from "@mui/material/styles";
 import { easeOut, lamp } from "../../../renderer/app/tokens";
 
 const ring = keyframes`
-  0%, 100% { outline-color: ${lamp.go}; }
-  50% { outline-color: rgba(61, 190, 122, 0.3); }
+  0%, 100% { outline-color: ${lamp.start}; }
+  50% { outline-color: rgba(92, 203, 230, 0.3); }
 `;
 
 /**
  * Marks the playlist, song or cue the player is switching to: an outline in
- * the GO green that pulses until audio starts, steady when motion is reduced.
+ * the starting cyan that pulses until audio starts, steady when motion is reduced.
  */
 export const incomingRingSx = {
-  outline: `2px solid ${lamp.go}`,
+  outline: `2px solid ${lamp.start}`,
   outlineOffset: 0,
   animation: `${ring} 1.2s ease-in-out infinite`,
   "@media (prefers-reduced-motion: reduce)": { animation: "none" },

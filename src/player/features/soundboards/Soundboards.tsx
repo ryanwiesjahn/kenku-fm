@@ -3,7 +3,6 @@ import { useDispatch, useSelector } from "react-redux";
 import { v4 as uuid } from "uuid";
 
 import AddRounded from "@mui/icons-material/AddCircleRounded";
-import Back from "@mui/icons-material/ChevronLeftRounded";
 import Backdrop from "@mui/material/Backdrop";
 import Container from "@mui/material/Container";
 import Grid from "@mui/material/Grid";
@@ -143,11 +142,8 @@ export function Soundboards({ onPlay }: SoundboardProps) {
           justifyContent="space-between"
           alignItems="center"
         >
-          <IconButton onClick={() => navigate(-1)} sx={{ mr: "40px" }}>
-            <Back />
-          </IconButton>
           <Typography variant="h3" noWrap>
-            Soundboards
+            Effects
           </Typography>
           <Tooltip title="Add Soundboard">
             <IconButton onClick={() => setAddOpen(true)}>

@@ -1,11 +1,11 @@
 /**
  * Colour and type tokens shared by the shell and Kenku Player. The ground is
- * the blue of a stage manager's running lights; the lamps carry cue state.
+ * a deep navy; colour comes only from the lamps, which carry what is playing.
  */
 export const ink = {
   /** Content ground */
   ground: "#0E1420",
-  /** Sidebars, toolbars and the GO bar: a cooler, darker layer */
+  /** The player bar: a cooler, darker layer */
   panel: "#0A0F18",
   /** Rows, cards and inputs sitting on the ground */
   raised: "#141C2B",
@@ -24,9 +24,14 @@ export const lamp = {
   goHover: "#52CC8B",
   goWash: "rgba(61, 190, 122, 0.12)",
   goWashHigh: "rgba(61, 190, 122, 0.18)",
-  /** Armed and waiting for GO */
+  /** Starting: switching to it, until its audio plays */
+  start: "#5CCBE6",
+  startWash: "rgba(92, 203, 230, 0.12)",
+  startWashHigh: "rgba(92, 203, 230, 0.18)",
+  /** What was playing before, where Back returns to */
   standby: "#F2B134",
   standbyWash: "rgba(242, 177, 52, 0.12)",
+  standbyWashHigh: "rgba(242, 177, 52, 0.18)",
   /** Stop and errors */
   stop: "#F0656A",
   /** An unlit lamp */
