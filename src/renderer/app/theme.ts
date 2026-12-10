@@ -105,7 +105,10 @@ export const themeOptions: ThemeOptions = {
         outlined: {
           borderColor: ink.ruleStrong,
           color: ink.text,
-          "&:hover": { borderColor: ink.textMuted, backgroundColor: "rgba(232, 236, 243, 0.06)" },
+          "&:hover": {
+            borderColor: ink.textMuted,
+            backgroundColor: "rgba(232, 236, 243, 0.06)",
+          },
         },
         containedPrimary: {
           "&:hover": { backgroundColor: lamp.goHover },
@@ -196,7 +199,9 @@ export const themeOptions: ThemeOptions = {
         root: {
           backgroundColor: ink.raised,
           "& .MuiOutlinedInput-notchedOutline": { borderColor: ink.ruleStrong },
-          "&:hover .MuiOutlinedInput-notchedOutline": { borderColor: ink.textMuted },
+          "&:hover .MuiOutlinedInput-notchedOutline": {
+            borderColor: ink.textMuted,
+          },
         },
       },
     },

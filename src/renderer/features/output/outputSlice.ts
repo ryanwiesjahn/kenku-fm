@@ -40,7 +40,7 @@ export const outputSlice = createSlice({
     },
     removeOutput: (state, action: PayloadAction<string>) => {
       state.outputs = state.outputs.filter(
-        (channel) => channel !== action.payload
+        (channel) => channel !== action.payload,
       );
     },
   },

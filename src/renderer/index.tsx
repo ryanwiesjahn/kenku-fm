@@ -33,5 +33,5 @@ root.render(
         </PersistGate>
       </Provider>
     </ErrorBoundary>
-  </ThemeProvider>
+  </ThemeProvider>,
 );

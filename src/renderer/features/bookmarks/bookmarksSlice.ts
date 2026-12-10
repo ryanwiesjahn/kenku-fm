@@ -32,7 +32,7 @@ export const bookmarksSlice = createSlice({
     removeBookmark: (state, action: PayloadAction<string>) => {
       delete state.bookmarks.byId[action.payload];
       state.bookmarks.allIds = state.bookmarks.allIds.filter(
-        (id) => id !== action.payload
+        (id) => id !== action.payload,
       );
     },
     editBookmark: (state, action: PayloadAction<Partial<Bookmark>>) => {
@@ -46,7 +46,7 @@ export const bookmarksSlice = createSlice({
     },
     moveBookmark: (
       state,
-      action: PayloadAction<{ active: string; over: string }>
+      action: PayloadAction<{ active: string; over: string }>,
     ) => {
       const oldIndex = state.bookmarks.allIds.indexOf(action.payload.active);
       const newIndex = state.bookmarks.allIds.indexOf(action.payload.over);

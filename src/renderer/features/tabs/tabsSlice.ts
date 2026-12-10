@@ -36,7 +36,7 @@ export const tabsSlice = createSlice({
     removeTab: (state, action: PayloadAction<number>) => {
       delete state.tabs.byId[action.payload];
       state.tabs.allIds = state.tabs.allIds.filter(
-        (id) => id !== action.payload
+        (id) => id !== action.payload,
       );
       if (action.payload === state.selectedTab) {
         state.selectedTab = undefined;
@@ -62,7 +62,7 @@ export const tabsSlice = createSlice({
     },
     moveTab: (
       state,
-      action: PayloadAction<{ active: number; over: number }>
+      action: PayloadAction<{ active: number; over: number }>,
     ) => {
       const oldIndex = state.tabs.allIds.indexOf(action.payload.active);
       const newIndex = state.tabs.allIds.indexOf(action.payload.over);
@@ -78,7 +78,7 @@ export const tabsSlice = createSlice({
       if (action.payload in state.tabs.byId) {
         state.tabs.byId[action.payload].playingMedia = Math.max(
           state.tabs.byId[action.payload].playingMedia - 1,
-          0
+          0,
         );
       }
     },
