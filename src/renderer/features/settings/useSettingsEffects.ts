@@ -46,6 +46,7 @@ export function useSettingsEffects() {
     window.kenku.playerSetTransition({
       fadeDuration: settings.fadeDuration,
       crossfade: settings.crossfade,
+      fadeInNewTrack: settings.fadeInNewTrack,
       fadeOnManualChange: settings.fadeOnManualChange,
       fadeOnNaturalChange: settings.fadeOnNaturalChange,
       fadeOnPause: settings.fadeOnPause,
@@ -53,6 +54,7 @@ export function useSettingsEffects() {
   }, [
     settings.fadeDuration,
     settings.crossfade,
+    settings.fadeInNewTrack,
     settings.fadeOnManualChange,
     settings.fadeOnNaturalChange,
     settings.fadeOnPause,

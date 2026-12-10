@@ -360,9 +360,9 @@ export function SpotifyProvider({
 
       const { isCurrent, end } = beginOperation();
       setIncoming(next);
-      const fadeMs = transitionMs(
-        store.getState().playlistPlayback.transition.fadeOnManualChange
-      );
+      const { fadeOnManualChange, fadeInNewTrack } =
+        store.getState().playlistPlayback.transition;
+      const fadeMs = transitionMs(fadeOnManualChange);
       try {
         const before = await player.getCurrentState();
         const wasPlaying = Boolean(before && !before.paused);
@@ -400,8 +400,11 @@ export function SpotifyProvider({
         }
         // It's playing now, so it's no longer incoming
         if (isCurrent()) setIncoming(undefined);
-        if (fadeMs > 0) {
+        if (fadeMs > 0 && fadeInNewTrack) {
           await fade(targetVolume, fadeMs, isCurrent);
+        } else if (fadeMs > 0 && isCurrent()) {
+          // Fading out only, so the new track comes straight in
+          await setVolume(targetVolume());
         }
       } finally {
         if (isCurrent()) setIncoming(undefined);

@@ -75,6 +75,8 @@ export function usePlaylistPlayback(onError: (message: string) => void) {
             ? transition.fadeOnNaturalChange
             : transition.fadeOnManualChange;
         const fadeMs = fadeEnabled ? Math.max(0, fadeDuration * 1000) : 0;
+        // Fading out only, so the new track starts at full volume
+        const fadeInMs = transition.fadeInNewTrack ? fadeMs : 0;
         // With less than 100% crossfade the new track waits for part of the
         // previous track's fade out before it starts
         const startDelay = prevTrack
@@ -106,8 +108,8 @@ export function usePlaylistPlayback(onError: (message: string) => void) {
             );
             // Fade in new track
             const targetVolume = store.getState().playlistPlayback.volume;
-            if (fadeMs > 0) {
-              howl.fade(0, targetVolume, fadeMs);
+            if (fadeInMs > 0) {
+              howl.fade(0, targetVolume, fadeInMs);
             } else {
               howl.volume(targetVolume);
             }

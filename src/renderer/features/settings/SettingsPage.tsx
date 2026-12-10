@@ -22,6 +22,7 @@ import {
   setDiscordToken,
   setExternalInputsEnabled,
   setFadeDuration,
+  setFadeInNewTrack,
   setFadeOnManualChange,
   setFadeOnNaturalChange,
   setFadeOnPause,
@@ -304,7 +305,7 @@ function PlaybackSection() {
       <Row
         label="Crossfade"
         labelId="settings-crossfade-label"
-        help="How much the old track's fade out overlaps the new one's fade in."
+        help="How much the old track's fade out overlaps the start of the new one."
         disabled={!trackFadeEnabled}
         stacked
       >
@@ -328,6 +329,30 @@ function PlaybackSection() {
         >
           {settings.crossfade}%
         </Typography>
+      </Row>
+      <Row
+        label="Track change"
+        labelId="settings-fade-style-label"
+        help={
+          settings.fadeInNewTrack
+            ? "The old track fades out and the new one fades in."
+            : "The old track fades out and the new one starts at full volume."
+        }
+        disabled={!trackFadeEnabled}
+      >
+        <Select
+          size="small"
+          labelId="settings-fade-style-label"
+          value={settings.fadeInNewTrack ? "outIn" : "out"}
+          disabled={!trackFadeEnabled}
+          onChange={(event) =>
+            dispatch(setFadeInNewTrack(event.target.value === "outIn"))
+          }
+          sx={{ minWidth: 180 }}
+        >
+          <MenuItem value="outIn">Fade out and in</MenuItem>
+          <MenuItem value="out">Fade out only</MenuItem>
+        </Select>
       </Row>
       <ToggleRow
         id="settings-fade-select"

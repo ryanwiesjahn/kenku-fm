@@ -83,11 +83,21 @@ const migrations: any = {
       },
     };
   },
+  // Add the choice to only fade out on a track change
+  7: (state: RootState): RootState => {
+    return {
+      ...state,
+      settings: {
+        ...state.settings,
+        fadeInNewTrack: defaultPlaylistTransition.fadeInNewTrack,
+      },
+    };
+  },
 };
 
 const persistConfig = {
   key: "root",
-  version: 6,
+  version: 7,
   storage,
   whitelist: ["bookmarks", "settings"],
   migrate: createMigrate(migrations, { debug: false }),

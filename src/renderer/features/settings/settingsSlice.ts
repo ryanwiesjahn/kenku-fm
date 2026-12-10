@@ -19,6 +19,8 @@ export interface SettingsState {
   fadeDuration: number;
   /** Percent of the fade out and fade in that overlap */
   crossfade: number;
+  /** Fade the new track in on a track change, or only fade the old one out */
+  fadeInNewTrack: boolean;
   fadeOnManualChange: boolean;
   fadeOnNaturalChange: boolean;
   fadeOnPause: boolean;
@@ -36,6 +38,7 @@ const initialState: SettingsState = {
   streamingMode: "performance",
   fadeDuration: defaultPlaylistTransition.fadeDuration,
   crossfade: defaultPlaylistTransition.crossfade,
+  fadeInNewTrack: defaultPlaylistTransition.fadeInNewTrack,
   fadeOnManualChange: defaultPlaylistTransition.fadeOnManualChange,
   fadeOnNaturalChange: defaultPlaylistTransition.fadeOnNaturalChange,
   fadeOnPause: defaultPlaylistTransition.fadeOnPause,
@@ -78,6 +81,9 @@ export const connectionSlice = createSlice({
     setCrossfade: (state, action: PayloadAction<number>) => {
       state.crossfade = action.payload;
     },
+    setFadeInNewTrack: (state, action: PayloadAction<boolean>) => {
+      state.fadeInNewTrack = action.payload;
+    },
     setFadeOnManualChange: (state, action: PayloadAction<boolean>) => {
       state.fadeOnManualChange = action.payload;
     },
@@ -102,6 +108,7 @@ export const {
   setStreamingMode,
   setFadeDuration,
   setCrossfade,
+  setFadeInNewTrack,
   setFadeOnManualChange,
   setFadeOnNaturalChange,
   setFadeOnPause,
