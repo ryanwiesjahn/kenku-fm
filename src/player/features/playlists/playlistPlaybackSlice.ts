@@ -2,6 +2,10 @@ import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 
 import { shuffleArray } from "../../common/shuffle";
 import { Track } from "./playlistsSlice";
+import {
+  defaultPlaylistTransition,
+  PlaylistTransition,
+} from "../../../types/player";
 
 export interface Queue {
   current: number;
@@ -27,6 +31,8 @@ export interface PlaylistPlaybackState {
   repeat: Repeat;
   track?: Track;
   playback?: Playback;
+  /** Synced from the app settings, see PlaylistTransitionSync */
+  transition: PlaylistTransition;
 }
 
 const initialState: PlaylistPlaybackState = {
@@ -35,6 +41,7 @@ const initialState: PlaylistPlaybackState = {
   muted: false,
   shuffle: false,
   repeat: "playlist",
+  transition: defaultPlaylistTransition,
 };
 
 export const playlistPlaybackSlice = createSlice({
@@ -222,11 +229,15 @@ export const playlistPlaybackSlice = createSlice({
     repeat: (state, action: PayloadAction<Repeat>) => {
       state.repeat = action.payload;
     },
+    setTransition: (state, action: PayloadAction<PlaylistTransition>) => {
+      state.transition = action.payload;
+    },
   },
 });
 
 export const {
   startQueue,
+  setTransition,
   updateQueue,
   moveQueueIfNeeded,
   removeTrackFromQueue,

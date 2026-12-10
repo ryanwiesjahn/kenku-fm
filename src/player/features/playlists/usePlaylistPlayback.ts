@@ -12,6 +12,9 @@ import {
 } from "./playlistPlaybackSlice";
 import { Track } from "./playlistsSlice";
 
+/** Why a track is being played, each can have fading toggled separately */
+type PlayReason = "manual" | "natural";
+
 export function usePlaylistPlayback(onError: (message: string) => void) {
   const trackRef = useRef<Howl | null>(null);
   const animationRef = useRef<number | null>(null);
@@ -32,7 +35,7 @@ export function usePlaylistPlayback(onError: (message: string) => void) {
   const dispatch = useDispatch();
 
   const play = useCallback(
-    (track: Track) => {
+    (track: Track, reason: PlayReason = "manual") => {
       let prevTrack = trackRef.current;
       function removePrevTrack() {
         if (prevTrack) {
@@ -40,7 +43,11 @@ export function usePlaylistPlayback(onError: (message: string) => void) {
           prevTrack = undefined;
         }
       }
-      function error() {
+      function error(_id?: number, reason?: unknown) {
+        console.error(
+          `Unable to play track "${track.title}" (${track.url})`,
+          reason,
+        );
         trackRef.current = undefined;
         dispatch(stopTrack());
         removePrevTrack();
@@ -56,35 +63,73 @@ export function usePlaylistPlayback(onError: (message: string) => void) {
         });
 
         trackRef.current = howl;
+
+        const transition = store.getState().playlistPlayback.transition;
+        const { fadeDuration, crossfade } = transition;
+        const fadeEnabled =
+          reason === "natural"
+            ? transition.fadeOnNaturalChange
+            : transition.fadeOnManualChange;
+        const fadeMs = fadeEnabled ? Math.max(0, fadeDuration * 1000) : 0;
+        // With less than 100% crossfade the new track waits for part of the
+        // previous track's fade out before it starts
+        const startDelay = prevTrack
+          ? fadeMs * (1 - Math.min(Math.max(crossfade, 0), 100) / 100)
+          : 0;
+
         howl.once("load", () => {
-          dispatch(
-            playTrack({
-              track,
-              duration: Math.floor(howl.duration()),
-            })
-          );
-          // Fade out previous track and fade in new track
+          // Fade out previous track
           if (prevTrack) {
-            prevTrack.fade(prevTrack.volume(), 0, 1000);
-            prevTrack.once("fade", removePrevTrack);
-          }
-          howl.fade(0, store.getState().playlistPlayback.volume, 1000);
-          // Update playback
-          // Create playback animation
-          if (animationRef.current !== null) {
-            cancelAnimationFrame(animationRef.current);
-          }
-          let prevTime = performance.now();
-          function animatePlayback(time: number) {
-            animationRef.current = requestAnimationFrame(animatePlayback);
-            // Limit update to 1 time per second
-            const delta = time - prevTime;
-            if (howl.playing() && delta > 1000) {
-              dispatch(updatePlayback(Math.floor(howl.seek())));
-              prevTime = time;
+            if (fadeMs > 0 && prevTrack.playing()) {
+              prevTrack.fade(prevTrack.volume(), 0, fadeMs);
+              prevTrack.once("fade", removePrevTrack);
+            } else {
+              removePrevTrack();
             }
           }
-          animationRef.current = requestAnimationFrame(animatePlayback);
+
+          function start() {
+            if (trackRef.current !== howl) {
+              // Another track was selected while waiting to start
+              howl.unload();
+              return;
+            }
+            dispatch(
+              playTrack({
+                track,
+                duration: Math.floor(howl.duration()),
+              }),
+            );
+            // Fade in new track
+            const targetVolume = store.getState().playlistPlayback.volume;
+            if (fadeMs > 0) {
+              howl.fade(0, targetVolume, fadeMs);
+            } else {
+              howl.volume(targetVolume);
+            }
+            // Update playback
+            // Create playback animation
+            if (animationRef.current !== null) {
+              cancelAnimationFrame(animationRef.current);
+            }
+            let prevTime = performance.now();
+            function animatePlayback(time: number) {
+              animationRef.current = requestAnimationFrame(animatePlayback);
+              // Limit update to 1 time per second
+              const delta = time - prevTime;
+              if (howl.playing() && delta > 1000) {
+                dispatch(updatePlayback(Math.floor(howl.seek())));
+                prevTime = time;
+              }
+            }
+            animationRef.current = requestAnimationFrame(animatePlayback);
+          }
+
+          if (startDelay > 0) {
+            setTimeout(start, startDelay);
+          } else {
+            start();
+          }
         });
 
         howl.on("loaderror", error);
@@ -95,8 +140,8 @@ export function usePlaylistPlayback(onError: (message: string) => void) {
         if (!sound) {
           error();
         }
-      } catch {
-        error();
+      } catch (e) {
+        error(undefined, e);
       }
     },
     [onError, muted, store]
@@ -199,62 +244,167 @@ export function usePlaylistPlayback(onError: (message: string) => void) {
     }
   }, [repeat, queue, shuffle, playbackTrack, playlists, seek, play, stop]);
 
+  // Tracks that already moved on to the next track before they ended
+  const advancedTracksRef = useRef(new WeakSet<Howl>());
+
   useEffect(() => {
     const track = trackRef.current;
+
+    // Find the next track to play once this one finishes
+    function getNext(): { index: number; track: Track } | null {
+      if (!queue || repeat === "track") {
+        return null;
+      }
+      let index = queue.current + 1;
+      if (index >= queue.tracks.length) {
+        if (repeat === "off") {
+          return null;
+        }
+        index = 0;
+      }
+      const id = shuffle
+        ? queue.tracks[queue.shuffled[index]]
+        : queue.tracks[index];
+      if (!id || id === playbackTrack?.id) {
+        return null;
+      }
+      const nextTrack = playlists.tracks[id];
+      return nextTrack ? { index, track: nextTrack } : null;
+    }
+
+    function advance(next: { index: number; track: Track }) {
+      if (track) {
+        advancedTracksRef.current.add(track);
+      }
+      play(next.track, "natural");
+      dispatch(updateQueue(next.index));
+    }
+
     // Move to next song or repeat this song on track end
     function handleEnd() {
+      if (track && advancedTracksRef.current.has(track)) {
+        return;
+      }
       if (!queue) {
         stop();
-      } else if (repeat === "track") {
+        return;
+      }
+      const next = getNext();
+      if (next) {
+        advance(next);
+      } else if (
+        repeat === "track" ||
+        (repeat === "playlist" && queue.tracks.length > 0)
+      ) {
+        // Repeating a single track or a playlist with only this track left
         seek(0);
         track?.play();
       } else {
-        let index = queue.current + 1;
-        if (index >= queue.tracks.length) {
-          // Repeat off just stop the playback
-          if (repeat === "off") {
-            stop();
-            return;
-          }
-          index = 0;
-        }
-        let id: string;
-        if (shuffle) {
-          id = queue.tracks[queue.shuffled[index]];
-        } else {
-          id = queue.tracks[index];
-        }
-        if (id) {
-          if (id === playbackTrack?.id) {
-            // Playing the same track just restart it
-            seek(0);
-            track?.play();
-          } else {
-            // Play the next track
-            const nextTrack = playlists.tracks[id];
-            if (nextTrack) {
-              play(nextTrack);
-              dispatch(updateQueue(index));
-            }
-          }
-        }
+        stop();
       }
     }
     track?.on("end", handleEnd);
+
+    // Start the next track early so its fade in overlaps the end of this one
+    const interval = setInterval(() => {
+      if (!track || !track.playing() || trackRef.current !== track) {
+        return;
+      }
+      if (advancedTracksRef.current.has(track)) {
+        return;
+      }
+      const { fadeDuration, crossfade, fadeOnNaturalChange } =
+        store.getState().playlistPlayback.transition;
+      if (!fadeOnNaturalChange || fadeDuration <= 0 || crossfade <= 0) {
+        return;
+      }
+      const duration = track.duration();
+      // Skip very short tracks so they aren't faded for most of their length
+      if (duration < fadeDuration * 2) {
+        return;
+      }
+      const remaining = duration - (track.seek() as number);
+      if (remaining <= fadeDuration) {
+        const next = getNext();
+        if (next) {
+          advance(next);
+        }
+      }
+    }, 100);
+
     return () => {
       track?.off("end", handleEnd);
+      clearInterval(interval);
     };
   }, [repeat, queue, shuffle, playbackTrack, playlists, play, seek, stop]);
 
-  const pauseResume = useCallback((resume: boolean) => {
-    if (trackRef.current) {
-      if (resume) {
-        trackRef.current.play();
-      } else {
-        trackRef.current.pause();
+  // Tracks that have started playing, before this play() handles the fade in
+  const startedTracksRef = useRef(new WeakSet<Howl>());
+  // Tracks that are fading out before pausing
+  const pausingTracksRef = useRef(new WeakSet<Howl>());
+  // Incremented on every pause/resume so a stale fade out doesn't pause
+  const pauseTokenRef = useRef(0);
+
+  const pauseResume = useCallback(
+    (resume: boolean) => {
+      const howl = trackRef.current;
+      if (!howl) {
+        return;
       }
-    }
-  }, []);
+      const token = ++pauseTokenRef.current;
+      const { fadeDuration, fadeOnPause } =
+        store.getState().playlistPlayback.transition;
+      const fadeMs = fadeOnPause ? Math.max(0, fadeDuration * 1000) : 0;
+      const targetVolume = store.getState().playlistPlayback.volume;
+
+      if (resume) {
+        if (pausingTracksRef.current.has(howl)) {
+          // Resumed while fading out, fade back in from where it is
+          pausingTracksRef.current.delete(howl);
+          if (fadeMs > 0) {
+            howl.fade(howl.volume(), targetVolume, fadeMs);
+          } else {
+            howl.volume(targetVolume);
+          }
+          return;
+        }
+        if (howl.playing()) {
+          return;
+        }
+        if (!startedTracksRef.current.has(howl)) {
+          // First play of a new track, play() already set up its fade in
+          startedTracksRef.current.add(howl);
+          howl.play();
+          return;
+        }
+        if (fadeMs > 0) {
+          howl.volume(0);
+          howl.play();
+          howl.fade(0, targetVolume, fadeMs);
+        } else {
+          howl.volume(targetVolume);
+          howl.play();
+        }
+      } else {
+        if (!howl.playing()) {
+          return;
+        }
+        if (fadeMs > 0) {
+          pausingTracksRef.current.add(howl);
+          howl.fade(howl.volume(), 0, fadeMs);
+          howl.once("fade", () => {
+            if (pauseTokenRef.current === token) {
+              pausingTracksRef.current.delete(howl);
+              howl.pause();
+            }
+          });
+        } else {
+          howl.pause();
+        }
+      }
+    },
+    [store],
+  );
 
   const mute = useCallback((muted: boolean) => {
     if (trackRef.current) {

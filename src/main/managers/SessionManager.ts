@@ -2,11 +2,13 @@ import { BrowserWindow } from "electron";
 import { BrowserViewManagerMain } from "./BrowserViewManagerMain";
 import { PlaybackManager } from "./PlaybackManager";
 import { PlayerManager } from "./PlayerManager";
+import { SpotifyManager } from "./SpotifyManager";
 import { WindowManager } from "./WindowManager";
 
 export class SessionManager {
   private playbackManager: PlaybackManager;
   private playerManager: PlayerManager;
+  private spotifyManager: SpotifyManager;
   private viewManager: BrowserViewManagerMain;
   private windowManager: WindowManager;
 
@@ -15,6 +17,7 @@ export class SessionManager {
     this.viewManager = new BrowserViewManagerMain(window);
     this.windowManager = new WindowManager(window);
     this.playerManager = new PlayerManager();
+    this.spotifyManager = new SpotifyManager();
   }
 
   destroy() {
@@ -22,5 +25,6 @@ export class SessionManager {
     this.viewManager.destroy();
     this.windowManager.destroy();
     this.playerManager.destroy();
+    this.spotifyManager.destroy();
   }
 }

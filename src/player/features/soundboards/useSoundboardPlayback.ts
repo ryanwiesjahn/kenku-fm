@@ -44,6 +44,7 @@ export function useSoundboardPlayback(onError: (message: string) => void) {
       });
 
       playback.on("error", () => {
+        console.error(`Unable to play sound "${sound.title}" (${sound.url})`);
         delete soundsRef.current[sound.id];
         dispatch(stopSound(sound.id));
         onError(`Unable to play sound: ${sound.title}`);

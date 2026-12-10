@@ -62,3 +62,28 @@ export interface SoundboardsReply {
     fadeOut: number;
   }[];
 }
+
+/** How playlist tracks transition from one to the next */
+export interface PlaylistTransition {
+  /** Seconds for the outgoing track to fade out and the incoming track to fade in */
+  fadeDuration: number;
+  /**
+   * Percent (0-100) of the fades that overlap.
+   * 100 fades both at the same time, 0 fades out completely before fading in.
+   */
+  crossfade: number;
+  /** Fade when a track is selected or skipped to with next/previous */
+  fadeOnManualChange: boolean;
+  /** Fade into the next track when the current one ends */
+  fadeOnNaturalChange: boolean;
+  /** Fade out on pause and back in on resume */
+  fadeOnPause: boolean;
+}
+
+export const defaultPlaylistTransition: PlaylistTransition = {
+  fadeDuration: 1,
+  crossfade: 100,
+  fadeOnManualChange: true,
+  fadeOnNaturalChange: true,
+  fadeOnPause: true,
+};

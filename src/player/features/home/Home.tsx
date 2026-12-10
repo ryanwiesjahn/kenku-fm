@@ -33,6 +33,11 @@ const PlaylistsLink = React.forwardRef<
   Omit<RouterLinkProps, "to">
 >((props, ref) => <RouterLink ref={ref} to="/playlists" {...props} />);
 
+const SpotifyLink = React.forwardRef<
+  HTMLAnchorElement,
+  Omit<RouterLinkProps, "to">
+>((props, ref) => <RouterLink ref={ref} to="/spotify" {...props} />);
+
 const SoundboardsLink = React.forwardRef<
   HTMLAnchorElement,
   Omit<RouterLinkProps, "to">
@@ -141,6 +146,24 @@ export function Home({ onPlayTrack, onPlaySound }: HomeProps) {
               </Grid>
             ))}
           </Grid>
+        </CardContent>
+      </Card>
+      <Card>
+        <CardContent>
+          <Stack
+            gap={1}
+            justifyContent="space-between"
+            alignItems="center"
+            direction="row"
+          >
+            <Typography variant="h5" component="div">
+              Spotify
+            </Typography>
+            <Box sx={{ flexGrow: 1 }} />
+            <Link color="inherit" underline="hover" component={SpotifyLink}>
+              Open
+            </Link>
+          </Stack>
         </CardContent>
       </Card>
       <PlaylistAdd
