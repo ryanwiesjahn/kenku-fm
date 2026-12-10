@@ -84,11 +84,26 @@ export type NowPlaying = {
   duration: number;
   /** Seconds */
   getProgress: () => number;
+  /** What's being switched to, until it starts playing */
+  incoming?: { title: string; subtitle?: string; artwork?: string };
 };
 
 export function useNowPlaying(): NowPlaying {
   const spotify = useSpotify();
   const local = useSelector((state: RootState) => state.playlistPlayback);
+  const localIncoming = useSelector((state: RootState) => {
+    const id = state.playlistPlayback.incoming?.trackId;
+    const track = id ? state.playlists.tracks[id] : undefined;
+    const playlistId = state.playlistPlayback.queue?.playlistId;
+    return track
+      ? {
+          title: track.title,
+          subtitle: playlistId
+            ? state.playlists.playlists.byId[playlistId]?.title
+            : undefined,
+        }
+      : undefined;
+  }, shallowIncoming);
   const localPlaylistTitle = useSelector((state: RootState) =>
     local.queue
       ? state.playlists.playlists.byId[local.queue.playlistId]?.title
@@ -112,6 +127,8 @@ export function useNowPlaying(): NowPlaying {
       playing: spotify.playing,
       duration: Math.floor((spotify.playback?.duration ?? 0) / 1000),
       getProgress: () => Math.floor(spotify.getPosition() / 1000),
+      // A Kenku track being started takes over from Spotify once it plays
+      incoming: localIncoming ?? spotify.incoming,
     };
   }
 
@@ -123,7 +140,15 @@ export function useNowPlaying(): NowPlaying {
     playing: local.playing,
     duration: local.playback?.duration ?? 0,
     getProgress: () => local.playback?.progress ?? 0,
+    incoming: localIncoming,
   };
+}
+
+function shallowIncoming(
+  a?: { title: string; subtitle?: string },
+  b?: { title: string; subtitle?: string }
+) {
+  return a?.title === b?.title && a?.subtitle === b?.subtitle;
 }
 
 /** Re-render every interval while `enabled`, for progress that isn't in state */

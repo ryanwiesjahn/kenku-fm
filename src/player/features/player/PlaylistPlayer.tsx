@@ -19,6 +19,7 @@ import Previous from "@mui/icons-material/SkipPreviousRounded";
 import useMediaQuery from "@mui/material/useMediaQuery";
 
 import ButtonBase from "@mui/material/ButtonBase";
+import CircularProgress from "@mui/material/CircularProgress";
 import { useNavigate } from "react-router-dom";
 
 import { useDispatch, useSelector } from "react-redux";
@@ -31,6 +32,7 @@ import {
 } from "../playlists/playlistPlaybackSlice";
 import { Cover } from "../spotify/SpotifyCommon";
 import { PlayerControls, useNowPlaying, useTicker } from "./playerControls";
+import { enterSx } from "./incoming";
 
 const minWidthForLargeContext = 650;
 
@@ -86,32 +88,88 @@ function Title() {
   const navigate = useNavigate();
   const nowPlaying = useNowPlaying();
   const large = useMediaQuery(`(min-width: ${minWidthForLargeContext}px)`);
-  const showArtwork = large && nowPlaying.source === "spotify" && nowPlaying.hasTrack;
+  // While switching, show what's coming rather than what's fading out
+  const incoming = nowPlaying.incoming;
+  const title = incoming ? incoming.title : nowPlaying.title ?? "";
+  const subtitle = incoming
+    ? ["Starting", incoming.subtitle].filter(Boolean).join(" · ")
+    : nowPlaying.hasTrack
+      ? nowPlaying.subtitle ?? ""
+      : "";
+  const artwork = incoming ? incoming.artwork : nowPlaying.artwork;
+  const showArtwork =
+    large &&
+    nowPlaying.source === "spotify" &&
+    (nowPlaying.hasTrack || Boolean(incoming));
+
+  const cover = showArtwork && (
+    <Box sx={{ position: "relative", flexShrink: 0 }}>
+      <Cover src={artwork} size={44} radius={0.75} />
+      {incoming && (
+        <Box
+          sx={{
+            position: "absolute",
+            inset: 0,
+            borderRadius: 0.75,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            bgcolor: "rgba(30, 34, 49, 0.55)",
+          }}
+        >
+          <CircularProgress size={20} thickness={5} />
+        </Box>
+      )}
+    </Box>
+  );
 
   const text = (
-    <Box sx={{ minWidth: 0, flexGrow: 1 }}>
+    // Keyed so each new title slides in
+    <Box
+      key={`${incoming ? "incoming" : "current"}-${title}`}
+      sx={{ minWidth: 0, flexGrow: 1, ...enterSx }}
+    >
       <Typography
         variant="body2"
-        sx={{ width: "100%", textAlign: large ? undefined : "center" }}
+        sx={{
+          width: "100%",
+          textAlign: large ? undefined : "center",
+          color: incoming ? "primary.main" : undefined,
+          fontWeight: incoming ? 600 : undefined,
+        }}
         noWrap
         gutterBottom
       >
-        {nowPlaying.title ?? ""}
+        {title}
       </Typography>
       <Typography
         variant="caption"
         color="rgba(255, 255, 255, 0.8)"
         component="div"
-        sx={{ width: "100%", textAlign: large ? undefined : "center" }}
-        noWrap
+        sx={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: large ? "flex-start" : "center",
+          gap: 0.75,
+          minWidth: 0,
+        }}
       >
-        {nowPlaying.hasTrack ? nowPlaying.subtitle ?? "" : ""}
+        {incoming && !showArtwork && (
+          <CircularProgress size={10} thickness={6} sx={{ flexShrink: 0 }} />
+        )}
+        <Box
+          component="span"
+          sx={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}
+        >
+          {subtitle}
+        </Box>
       </Typography>
     </Box>
   );
 
   return (
     <Box
+      aria-live="polite"
       sx={{
         display: "flex",
         alignItems: "center",
@@ -120,10 +178,10 @@ function Title() {
         minWidth: 0,
       }}
     >
-      {nowPlaying.link ? (
+      {nowPlaying.link && !incoming ? (
         <ButtonBase
           onClick={() => navigate(nowPlaying.link)}
-          aria-label="Open the playlist that's playing"
+          aria-label={`${title}, open the playlist that's playing`}
           sx={{
             display: "flex",
             alignItems: "center",
@@ -137,12 +195,12 @@ function Title() {
             "&:hover": { bgcolor: "rgba(255, 255, 255, 0.06)" },
           }}
         >
-          {showArtwork && <Cover src={nowPlaying.artwork} size={44} radius={0.75} />}
+          {cover}
           {text}
         </ButtonBase>
       ) : (
         <Stack direction="row" alignItems="center" gap={1.5} sx={{ width: "100%", minWidth: 0 }}>
-          {showArtwork && <Cover src={nowPlaying.artwork} size={44} radius={0.75} />}
+          {cover}
           {text}
         </Stack>
       )}

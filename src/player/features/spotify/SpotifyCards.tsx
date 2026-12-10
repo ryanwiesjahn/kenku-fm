@@ -5,12 +5,14 @@ import Pause from "@mui/icons-material/PauseRounded";
 import PlayArrow from "@mui/icons-material/PlayArrowRounded";
 import Box from "@mui/material/Box";
 import Card from "@mui/material/Card";
+import CircularProgress from "@mui/material/CircularProgress";
 import CardActionArea from "@mui/material/CardActionArea";
 import IconButton from "@mui/material/IconButton";
 import Skeleton from "@mui/material/Skeleton";
 import Tooltip from "@mui/material/Tooltip";
 import Typography from "@mui/material/Typography";
 
+import { incomingRingSx } from "../player/incoming";
 import { Cover, NowPlayingBars } from "./SpotifyCommon";
 import {
   playlistImage,
@@ -34,6 +36,7 @@ function CardShell({
   subtitle,
   action,
   highlighted,
+  incoming,
   raised,
 }: {
   label: string;
@@ -43,6 +46,8 @@ function CardShell({
   subtitle: React.ReactNode;
   action?: React.ReactNode;
   highlighted?: boolean;
+  /** Being switched to, so it pulses until it starts */
+  incoming?: boolean;
   /** Lift the card off a paper surface it sits on */
   raised?: boolean;
 }) {
@@ -52,8 +57,9 @@ function CardShell({
       sx={{
         position: "relative",
         containerType: "inline-size",
-        bgcolor: highlighted ? "rgba(187, 153, 255, 0.12)" : base,
+        bgcolor: highlighted || incoming ? "rgba(187, 153, 255, 0.12)" : base,
         boxShadow: raised ? "none" : undefined,
+        ...(incoming && incomingRingSx),
         transition: `background-color 200ms ${EASE_OUT}, transform 200ms ${EASE_OUT}`,
         "&:hover": {
           bgcolor: highlighted
@@ -132,7 +138,8 @@ export function SpotifyPlaylistCard({
   onOpen: () => void;
   raised?: boolean;
 }) {
-  const { isCurrent, playing, ready, playPause } = useSpotifyPlaylist(playlist);
+  const { isCurrent, playing, incoming, ready, playPause } =
+    useSpotifyPlaylist(playlist);
   const count = playlistTrackCount(playlist);
   const owner = playlist.owner.display_name;
 
@@ -141,25 +148,50 @@ export function SpotifyPlaylistCard({
       label={`Open ${playlist.name}`}
       onOpen={onOpen}
       highlighted={isCurrent}
+      incoming={Boolean(incoming)}
       raised={raised}
       cover={<Cover src={playlistImage(playlist)} />}
       title={playlist.name}
       subtitle={
         <>
-          {isCurrent && <NowPlayingBars playing={playing} size={12} />}
-          <Box component="span" sx={{ minWidth: 0, overflow: "hidden", textOverflow: "ellipsis" }}>
-            {count !== undefined ? plural(count, "song") : owner ?? "Playlist"}
+          {incoming ? (
+            <CircularProgress size={12} thickness={6} sx={{ flexShrink: 0 }} />
+          ) : (
+            isCurrent && <NowPlayingBars playing={playing} size={12} />
+          )}
+          <Box
+            component="span"
+            sx={{
+              minWidth: 0,
+              overflow: "hidden",
+              textOverflow: "ellipsis",
+              color: incoming ? "primary.main" : undefined,
+            }}
+          >
+            {incoming
+              ? "Starting…"
+              : count !== undefined
+                ? plural(count, "song")
+                : owner ?? "Playlist"}
           </Box>
         </>
       }
       action={
-        <CoverAction visible={isCurrent}>
+        <CoverAction visible={isCurrent || Boolean(incoming)}>
           <Tooltip title={ready ? "" : "Connecting to Spotify…"}>
             <span>
               <IconButton
-                aria-label={playing ? `Pause ${playlist.name}` : `Play ${playlist.name}`}
+                aria-label={
+                  incoming
+                    ? `Starting ${playlist.name}`
+                    : playing
+                      ? `Pause ${playlist.name}`
+                      : `Play ${playlist.name}`
+                }
+                aria-busy={Boolean(incoming)}
                 disabled={!ready}
-                onClick={playPause}
+                // Already on its way, so another press would only restart it
+                onClick={incoming ? undefined : playPause}
                 sx={{
                   width: 48,
                   height: 48,
@@ -174,7 +206,13 @@ export function SpotifyPlaylistCard({
                   transition: `transform 150ms ${EASE_OUT}, background-color 150ms`,
                 }}
               >
-                {playing ? <Pause fontSize="large" /> : <PlayArrow fontSize="large" />}
+                {incoming ? (
+                  <CircularProgress size={22} thickness={5} color="inherit" />
+                ) : playing ? (
+                  <Pause fontSize="large" />
+                ) : (
+                  <PlayArrow fontSize="large" />
+                )}
               </IconButton>
             </span>
           </Tooltip>

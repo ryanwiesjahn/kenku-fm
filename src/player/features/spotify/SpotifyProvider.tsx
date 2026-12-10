@@ -19,8 +19,35 @@ import {
   spotifyFetch,
   SpotifyPlaybackState,
   SpotifyPlayer,
+  SpotifyTrack,
+  trackImage,
 } from "./spotifyApi";
 import { SpotifyLibraryProvider } from "./SpotifyLibraryProvider";
+
+/** What a switch is heading to, shown until it starts playing */
+export type SpotifyIncoming = {
+  /** Set when a playlist (or album) is being started */
+  contextUri?: string;
+  /** Set when a specific song is being started */
+  trackUri?: string;
+  title: string;
+  subtitle?: string;
+  artwork?: string;
+};
+
+function incomingTrack(
+  track: SpotifyTrack | undefined,
+  contextUri?: string
+): SpotifyIncoming | undefined {
+  if (!track) return undefined;
+  return {
+    contextUri,
+    trackUri: track.uri,
+    title: track.name,
+    subtitle: track.artists.map((artist) => artist.name).join(", "),
+    artwork: trackImage(track),
+  };
+}
 
 export type SpotifyPlayOptions = {
   /** A playlist (or album) URI to play */
@@ -33,6 +60,8 @@ export type SpotifyPlayOptions = {
   offset?: { position: number } | { uri: string };
   /** Turn shuffle on or off before playing, otherwise keep the setting */
   shuffle?: boolean;
+  /** Shown while switching, defaults to the context's name */
+  preview?: Omit<SpotifyIncoming, "contextUri" | "trackUri">;
 };
 
 type SpotifyContextValue = {
@@ -47,6 +76,8 @@ type SpotifyContextValue = {
   playing: boolean;
   /** The context Kenku last started, for showing what's playing */
   context?: { uri: string; name?: string; playlistId?: string };
+  /** What's being switched to, until it starts playing */
+  incoming?: SpotifyIncoming;
   /** Current position in ms, worked out from the last state update */
   getPosition: () => number;
   login: (clientId: string) => Promise<void>;
@@ -122,6 +153,7 @@ export function SpotifyProvider({
   const [active, setActive] = useState(false);
   const [pendingPlaying, setPendingPlaying] = useState<boolean>();
   const [context, setContext] = useState<SpotifyContextValue["context"]>();
+  const [incoming, setIncoming] = useState<SpotifyIncoming>();
   const [recentPlaylistIds, setRecentPlaylistIds] = useState(loadRecent);
 
   const store = useStore<RootState>();
@@ -273,6 +305,8 @@ export function SpotifyProvider({
   const beginOperation = useCallback(() => {
     const id = ++operationRef.current;
     busyRef.current = true;
+    // Anything else done to playback, like a pause, ends a pending switch
+    setIncoming(undefined);
     const isCurrent = () => id === operationRef.current;
     const end = () => {
       if (isCurrent()) busyRef.current = false;
@@ -315,7 +349,7 @@ export function SpotifyProvider({
    * once it has started.
    */
   const fadeSwitch = useCallback(
-    async (change: () => Promise<void>) => {
+    async (change: () => Promise<void>, next?: SpotifyIncoming) => {
       if (!player) {
         throw new Error("The Spotify player isn't ready yet");
       }
@@ -323,23 +357,18 @@ export function SpotifyProvider({
       player.activateElement();
 
       const { isCurrent, end } = beginOperation();
+      setIncoming(next);
       const fadeMs = transitionMs(
         store.getState().playlistPlayback.transition.fadeOnManualChange
       );
       try {
-        if (fadeMs === 0) {
-          await setVolume(targetVolume());
-          await change();
-          return;
-        }
-
         const before = await player.getCurrentState();
         const wasPlaying = Boolean(before && !before.paused);
-        if (wasPlaying) {
+        if (fadeMs > 0 && wasPlaying) {
           await fade(() => 0, fadeMs, isCurrent);
         }
         if (!isCurrent()) return;
-        await setVolume(0);
+        await setVolume(fadeMs > 0 ? 0 : targetVolume());
 
         try {
           await change();
@@ -367,8 +396,13 @@ export function SpotifyProvider({
           if (started) break;
           await sleep(FADE_STEP_MS);
         }
-        await fade(targetVolume, fadeMs, isCurrent);
+        // It's playing now, so it's no longer incoming
+        if (isCurrent()) setIncoming(undefined);
+        if (fadeMs > 0) {
+          await fade(targetVolume, fadeMs, isCurrent);
+        }
       } finally {
+        if (isCurrent()) setIncoming(undefined);
         end();
       }
     },
@@ -425,7 +459,14 @@ export function SpotifyProvider({
   // --- Controls -----------------------------------------------------------
 
   const play = useCallback(
-    ({ contextUri, name, playlistId, offset, shuffle }: SpotifyPlayOptions) => {
+    ({
+      contextUri,
+      name,
+      playlistId,
+      offset,
+      shuffle,
+      preview,
+    }: SpotifyPlayOptions) => {
       if (!player || !deviceId) {
         report(new Error("The Spotify player isn't ready yet"));
         return;
@@ -450,15 +491,23 @@ export function SpotifyProvider({
         });
       }
 
-      fadeSwitch(async () => {
-        await spotifyFetch(`/me/player/play?device_id=${deviceId}`, {
-          method: "PUT",
-          body: JSON.stringify({ context_uri: contextUri, offset }),
-        });
-        // Spotify keeps the modes per device, so set them once it's playing
-        // here. Started at a random offset, shuffle then mixes the rest.
-        await applyModes(true);
-      }).catch(report);
+      fadeSwitch(
+        async () => {
+          await spotifyFetch(`/me/player/play?device_id=${deviceId}`, {
+            method: "PUT",
+            body: JSON.stringify({ context_uri: contextUri, offset }),
+          });
+          // Spotify keeps the modes per device, so set them once it's playing
+          // here. Started at a random offset, shuffle then mixes the rest.
+          await applyModes(true);
+        },
+        {
+          contextUri,
+          trackUri: offset && "uri" in offset ? offset.uri : undefined,
+          title: name ?? "Spotify",
+          ...preview,
+        }
+      ).catch(report);
     },
     [player, deviceId, activate, store, dispatch, fadeSwitch, applyModes, report]
   );
@@ -535,17 +584,29 @@ export function SpotifyProvider({
 
   const next = useCallback(() => {
     if (!player) return;
-    fadeSwitch(() => player.nextTrack()).catch(report);
-  }, [player, fadeSwitch, report]);
+    fadeSwitch(
+      () => player.nextTrack(),
+      incomingTrack(
+        playback?.track_window.next_tracks?.[0],
+        playback?.context?.uri ?? undefined
+      )
+    ).catch(report);
+  }, [player, playback, fadeSwitch, report]);
 
   const previous = useCallback(() => {
     if (!player) return;
     if (getPosition() > RESTART_THRESHOLD_MS) {
       seek(0);
     } else {
-      fadeSwitch(() => player.previousTrack()).catch(report);
+      fadeSwitch(
+        () => player.previousTrack(),
+        incomingTrack(
+          playback?.track_window.previous_tracks?.slice(-1)[0],
+          playback?.context?.uri ?? undefined
+        )
+      ).catch(report);
     }
-  }, [player, fadeSwitch, getPosition, seek, report]);
+  }, [player, playback, fadeSwitch, getPosition, seek, report]);
 
   const playing = pendingPlaying ?? Boolean(playback && !playback.paused);
 
@@ -558,6 +619,7 @@ export function SpotifyProvider({
         active,
         playing,
         context,
+        incoming,
         getPosition,
         login,
         logout,

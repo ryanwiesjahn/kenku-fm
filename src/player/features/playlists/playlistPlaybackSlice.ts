@@ -33,6 +33,8 @@ export interface PlaylistPlaybackState {
   playback?: Playback;
   /** Synced from the app settings, see PlaylistTransitionSync */
   transition: PlaylistTransition;
+  /** The track being switched to, until it starts playing */
+  incoming?: { trackId: string };
 }
 
 const initialState: PlaylistPlaybackState = {
@@ -184,9 +186,19 @@ export const playlistPlaybackSlice = createSlice({
     ) => {
       state.track = action.payload.track;
       state.playing = true;
+      if (state.incoming?.trackId === action.payload.track.id) {
+        state.incoming = undefined;
+      }
       state.playback = { progress: 0, duration: action.payload.duration };
     },
+    setIncoming: (
+      state,
+      action: PayloadAction<{ trackId: string } | undefined>,
+    ) => {
+      state.incoming = action.payload;
+    },
     stopTrack: (state) => {
+      state.incoming = undefined;
       state.track = undefined;
       state.playing = false;
       state.playback = undefined;
@@ -244,6 +256,7 @@ export const {
   addTrackToQueueIfNeeded,
   addTracksToQueueIfNeeded,
   playTrack,
+  setIncoming,
   stopTrack,
   playPause,
   updatePlayback,

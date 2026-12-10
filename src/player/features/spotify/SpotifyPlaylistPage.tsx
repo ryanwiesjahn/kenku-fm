@@ -1,4 +1,4 @@
-import React, { memo, useEffect, useMemo, useState } from "react";
+import React, { memo, useCallback, useEffect, useMemo, useState } from "react";
 import { useParams } from "react-router-dom";
 
 import Clear from "@mui/icons-material/CloseRounded";
@@ -10,6 +10,7 @@ import ShuffleIcon from "@mui/icons-material/ShuffleRounded";
 import Alert from "@mui/material/Alert";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
+import CircularProgress from "@mui/material/CircularProgress";
 import IconButton from "@mui/material/IconButton";
 import InputAdornment from "@mui/material/InputAdornment";
 import ListItemButton from "@mui/material/ListItemButton";
@@ -19,6 +20,7 @@ import TextField from "@mui/material/TextField";
 import Tooltip from "@mui/material/Tooltip";
 import Typography from "@mui/material/Typography";
 
+import { incomingRingSx } from "../player/incoming";
 import { Cover, NowPlayingBars, SpotifyPage } from "./SpotifyCommon";
 import {
   descriptionText,
@@ -118,6 +120,21 @@ export function SpotifyPlaylistPage() {
   const controls = useSpotifyPlaylist(playlist);
   const { playback, playing: spotifyPlaying } = useSpotify();
   const [filter, setFilter] = useState("");
+  // Which button started the switch, to show its progress on it
+  const [startedWith, setStartedWith] = useState<"play" | "shuffle" | "song">();
+  const startingWith = controls.incoming ? startedWith : undefined;
+  useEffect(() => {
+    if (!controls.incoming) setStartedWith(undefined);
+  }, [controls.incoming]);
+  const incomingUri = controls.incoming?.trackUri;
+  const { play } = controls;
+  const playSong = useCallback(
+    (track: SpotifyPlaylistTrack) => {
+      setStartedWith("song");
+      play({ track });
+    },
+    [play]
+  );
 
   const currentUri = controls.isCurrent
     ? playback?.track_window.current_track?.uri
@@ -140,6 +157,23 @@ export function SpotifyPlaylistPage() {
         ),
     [tracks, search]
   );
+
+  const playable = tracks.filter(
+    (track) => !track.is_local && track.is_playable !== false
+  );
+  // Start on a real song when the list is loaded, so the player can show
+  // which one is coming
+  function handlePlay() {
+    setStartedWith("play");
+    controls.play({ shuffle: false, track: playable[0] });
+  }
+  function handleShuffle() {
+    setStartedWith("shuffle");
+    controls.play({
+      shuffle: true,
+      track: playable[Math.floor(Math.random() * playable.length)],
+    });
+  }
 
   if (!playlist) {
     return (
@@ -199,15 +233,32 @@ export function SpotifyPlaylistPage() {
               variant="contained"
               size="large"
               disabled={!controls.ready || !hasSongs}
-              startIcon={controls.playing ? <Pause /> : <PlayArrow />}
+              startIcon={
+                startingWith === "play" ? (
+                  <CircularProgress size={18} thickness={5} color="inherit" />
+                ) : controls.playing ? (
+                  <Pause />
+                ) : (
+                  <PlayArrow />
+                )
+              }
+              aria-busy={startingWith === "play"}
               onClick={() =>
-                controls.isCurrent
-                  ? controls.playPause()
-                  : controls.play({ shuffle: false })
+                startingWith
+                  ? undefined
+                  : controls.isCurrent
+                    ? controls.playPause()
+                    : handlePlay()
               }
               sx={{ borderRadius: 6, px: 3, color: "#1e2231" }}
             >
-              {controls.playing ? "Pause" : controls.isCurrent ? "Resume" : "Play"}
+              {startingWith === "play"
+                ? "Starting…"
+                : controls.playing
+                  ? "Pause"
+                  : controls.isCurrent
+                    ? "Resume"
+                    : "Play"}
             </Button>
             <Tooltip title="Start at a random song and keep shuffling">
               <span>
@@ -215,11 +266,24 @@ export function SpotifyPlaylistPage() {
                   variant="outlined"
                   size="large"
                   disabled={!controls.ready || !hasSongs}
-                  startIcon={<ShuffleIcon />}
-                  onClick={() => controls.play({ shuffle: true })}
-                  sx={{ borderRadius: 6, px: 3 }}
+                  startIcon={
+                    startingWith === "shuffle" ? (
+                      <CircularProgress size={18} thickness={5} color="inherit" />
+                    ) : (
+                      <ShuffleIcon />
+                    )
+                  }
+                  aria-busy={startingWith === "shuffle"}
+                  onClick={handleShuffle}
+                  sx={{
+                    borderRadius: 6,
+                    px: 3,
+                    ...(startingWith === "shuffle" && {
+                      bgcolor: "rgba(187, 153, 255, 0.12)",
+                    }),
+                  }}
                 >
-                  Shuffle
+                  {startingWith === "shuffle" ? "Shuffling…" : "Shuffle"}
                 </Button>
               </span>
             </Tooltip>
@@ -289,8 +353,9 @@ export function SpotifyPlaylistPage() {
               index={index}
               current={track.uri === currentUri}
               playing={track.uri === currentUri && spotifyPlaying}
+              incoming={track.uri === incomingUri}
               disabled={!controls.ready}
-              onPlay={controls.play}
+              onPlay={playSong}
             />
           ))}
           {tracksState.status === "loading" && (
@@ -357,6 +422,7 @@ const TrackRow = memo(function TrackRow({
   index,
   current,
   playing,
+  incoming,
   disabled,
   onPlay,
 }: {
@@ -364,8 +430,10 @@ const TrackRow = memo(function TrackRow({
   index: number;
   current: boolean;
   playing: boolean;
+  /** Being switched to, until it starts */
+  incoming: boolean;
   disabled: boolean;
-  onPlay: (options: { trackUri: string }) => void;
+  onPlay: (track: SpotifyPlaylistTrack) => void;
 }) {
   const unavailable = track.is_local || track.is_playable === false;
   const artists = track.artists.map((artist) => artist.name).join(", ");
@@ -375,11 +443,16 @@ const TrackRow = memo(function TrackRow({
       dense
       disabled={disabled || unavailable}
       selected={current}
-      onClick={() => onPlay({ trackUri: track.uri })}
+      onClick={() => onPlay(track)}
       aria-label={`Play ${track.name} by ${artists}`}
+      aria-busy={incoming}
       sx={{
         ...COLUMNS,
         py: 0.75,
+        ...(incoming && {
+          ...incomingRingSx,
+          bgcolor: "rgba(187, 153, 255, 0.1)",
+        }),
         // Long playlists stay fast as offscreen rows skip rendering
         contentVisibility: "auto",
         containIntrinsicSize: "auto 56px",
@@ -401,7 +474,9 @@ const TrackRow = memo(function TrackRow({
           fontVariantNumeric: "tabular-nums",
         }}
       >
-        {current ? (
+        {incoming ? (
+          <CircularProgress size={14} thickness={6} aria-label="Starting" />
+        ) : current ? (
           <NowPlayingBars playing={playing} />
         ) : (
           <>
@@ -418,8 +493,8 @@ const TrackRow = memo(function TrackRow({
           <Typography
             noWrap
             sx={{
-              color: current ? "primary.main" : "text.primary",
-              fontWeight: current ? 600 : 400,
+              color: current || incoming ? "primary.main" : "text.primary",
+              fontWeight: current || incoming ? 600 : 400,
             }}
           >
             {track.name}

@@ -20,7 +20,11 @@ export type SpotifyPlaybackState = {
   shuffle: boolean;
   /** 0 off, 1 context, 2 track */
   repeat_mode: number;
-  track_window: { current_track: SpotifyTrack | null };
+  track_window: {
+    current_track: SpotifyTrack | null;
+    previous_tracks: SpotifyTrack[];
+    next_tracks: SpotifyTrack[];
+  };
 };
 
 export type SpotifyPlayer = {
