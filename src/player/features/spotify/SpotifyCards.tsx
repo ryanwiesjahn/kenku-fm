@@ -1,6 +1,8 @@
-import React from "react";
+import React, { useState } from "react";
 
 import FolderIcon from "@mui/icons-material/FolderRounded";
+import MoreHoriz from "@mui/icons-material/MoreHorizRounded";
+import VisibilityOff from "@mui/icons-material/VisibilityOffRounded";
 import Pause from "@mui/icons-material/PauseRounded";
 import PlayArrow from "@mui/icons-material/PlayArrowRounded";
 import Box from "@mui/material/Box";
@@ -8,6 +10,10 @@ import Card from "@mui/material/Card";
 import CircularProgress from "@mui/material/CircularProgress";
 import CardActionArea from "@mui/material/CardActionArea";
 import IconButton from "@mui/material/IconButton";
+import ListItemIcon from "@mui/material/ListItemIcon";
+import ListItemText from "@mui/material/ListItemText";
+import Menu from "@mui/material/Menu";
+import MenuItem from "@mui/material/MenuItem";
 import Skeleton from "@mui/material/Skeleton";
 import Tooltip from "@mui/material/Tooltip";
 import Typography from "@mui/material/Typography";
@@ -38,6 +44,7 @@ function CardShell({
   highlighted,
   incoming,
   raised,
+  onHide,
 }: {
   label: string;
   onOpen: () => void;
@@ -50,7 +57,12 @@ function CardShell({
   incoming?: boolean;
   /** Lift the card off a paper surface it sits on */
   raised?: boolean;
+  /** Offers hiding it in a menu, from a button or right-click */
+  onHide?: () => void;
 }) {
+  const [menu, setMenu] = useState<
+    { anchor: HTMLElement } | { position: { top: number; left: number } } | null
+  >(null);
   const base = raised ? "rgba(255, 255, 255, 0.05)" : "background.paper";
   return (
     <Card
@@ -66,12 +78,21 @@ function CardShell({
             ? "rgba(187, 153, 255, 0.16)"
             : "rgba(255, 255, 255, 0.08)",
         },
-        // Reveal the play button while the card is hovered or focused
+        // Reveal the buttons while the card is hovered or focused
         "&:hover .card-action, &:focus-within .card-action": {
           opacity: 1,
           transform: "translateY(0)",
         },
+        "&:hover .card-menu, &:focus-within .card-menu": { opacity: 1 },
       }}
+      onContextMenu={
+        onHide
+          ? (event) => {
+              event.preventDefault();
+              setMenu({ position: { top: event.clientY, left: event.clientX } });
+            }
+          : undefined
+      }
     >
       <CardActionArea
         aria-label={label}
@@ -98,6 +119,50 @@ function CardShell({
         </Typography>
       </CardActionArea>
       {action}
+      {onHide && (
+        <>
+          <IconButton
+            className="card-menu"
+            size="small"
+            aria-label={`More options for ${typeof title === "string" ? title : label}`}
+            aria-haspopup="menu"
+            onClick={(event) => setMenu({ anchor: event.currentTarget })}
+            sx={{
+              position: "absolute",
+              right: 20,
+              top: 20,
+              opacity: menu ? 1 : 0,
+              bgcolor: "rgba(30, 34, 49, 0.85)",
+              boxShadow: "0 2px 8px rgba(0, 0, 0, 0.35)",
+              transition: `opacity 200ms ${EASE_OUT}`,
+              "&:hover": { bgcolor: "rgba(30, 34, 49, 0.95)" },
+              // Touch screens have no hover, so keep it showing
+              "@media (hover: none)": { opacity: 1 },
+            }}
+          >
+            <MoreHoriz fontSize="small" />
+          </IconButton>
+          <Menu
+            open={Boolean(menu)}
+            onClose={() => setMenu(null)}
+            anchorEl={menu && "anchor" in menu ? menu.anchor : undefined}
+            anchorReference={menu && "position" in menu ? "anchorPosition" : "anchorEl"}
+            anchorPosition={menu && "position" in menu ? menu.position : undefined}
+          >
+            <MenuItem
+              onClick={() => {
+                setMenu(null);
+                onHide();
+              }}
+            >
+              <ListItemIcon>
+                <VisibilityOff fontSize="small" />
+              </ListItemIcon>
+              <ListItemText>Hide from library</ListItemText>
+            </MenuItem>
+          </Menu>
+        </>
+      )}
     </Card>
   );
 }
@@ -133,10 +198,12 @@ export function SpotifyPlaylistCard({
   playlist,
   onOpen,
   raised,
+  onHide,
 }: {
   playlist: SpotifyPlaylist;
   onOpen: () => void;
   raised?: boolean;
+  onHide?: () => void;
 }) {
   const { isCurrent, playing, incoming, ready, playPause } =
     useSpotifyPlaylist(playlist);
@@ -150,6 +217,7 @@ export function SpotifyPlaylistCard({
       highlighted={isCurrent}
       incoming={Boolean(incoming)}
       raised={raised}
+      onHide={onHide}
       cover={<Cover src={playlistImage(playlist)} />}
       title={playlist.name}
       subtitle={
@@ -240,7 +308,7 @@ function folderCovers(folder: LibraryFolder, limit = 4): string[] {
   return covers;
 }
 
-function FolderCover({ folder }: { folder: LibraryFolder }) {
+export function FolderCover({ folder }: { folder: LibraryFolder }) {
   const covers = folderCovers(folder);
   return (
     <Box sx={{ position: "relative" }}>
@@ -282,13 +350,8 @@ function FolderCover({ folder }: { folder: LibraryFolder }) {
   );
 }
 
-export function SpotifyFolderCard({
-  folder,
-  onOpen,
-}: {
-  folder: LibraryFolder;
-  onOpen: () => void;
-}) {
+/** "12 playlists · 2 folders" */
+export function folderSummary(folder: LibraryFolder) {
   const folderCount = folder.children.filter(
     (child) => child.type === "folder"
   ).length;
@@ -296,13 +359,26 @@ export function SpotifyFolderCard({
   if (folderCount > 0) {
     parts.push(plural(folderCount, "folder"));
   }
+  return parts.join(" · ");
+}
+
+export function SpotifyFolderCard({
+  folder,
+  onOpen,
+  onHide,
+}: {
+  folder: LibraryFolder;
+  onOpen: () => void;
+  onHide?: () => void;
+}) {
   return (
     <CardShell
       label={`Open folder ${folder.name}`}
       onOpen={onOpen}
       cover={<FolderCover folder={folder} />}
       title={folder.name}
-      subtitle={parts.join(" · ")}
+      subtitle={folderSummary(folder)}
+      onHide={onHide}
     />
   );
 }

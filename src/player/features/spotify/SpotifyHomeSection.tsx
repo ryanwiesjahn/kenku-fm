@@ -58,7 +58,13 @@ export function SpotifyHomeSection({ limit }: { limit: number }) {
     ...library.playlists,
   ]
     .filter((playlist) => {
-      if (!playlist || seen.has(playlist.id)) return false;
+      if (
+        !playlist ||
+        seen.has(playlist.id) ||
+        !library.isPlaylistVisible(playlist.id)
+      ) {
+        return false;
+      }
       seen.add(playlist.id);
       return true;
     })

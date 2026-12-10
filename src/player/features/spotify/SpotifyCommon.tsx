@@ -1,10 +1,13 @@
-import React, { useRef, useState } from "react";
+import React, { useCallback, useId, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 import Back from "@mui/icons-material/ChevronLeftRounded";
+import ExpandMore from "@mui/icons-material/ExpandMoreRounded";
 import FolderIcon from "@mui/icons-material/FolderRounded";
 import MusicNote from "@mui/icons-material/MusicNoteRounded";
 import Box from "@mui/material/Box";
+import ButtonBase from "@mui/material/ButtonBase";
+import Collapse from "@mui/material/Collapse";
 import Container from "@mui/material/Container";
 import IconButton from "@mui/material/IconButton";
 import Stack from "@mui/material/Stack";
@@ -234,5 +237,93 @@ export function SectionHeading({ children }: { children: React.ReactNode }) {
     >
       {children}
     </Typography>
+  );
+}
+
+/** State kept in localStorage, so it's the same next time the app opens */
+export function useStoredState<T>(
+  key: string,
+  initial: T,
+  isValid: (value: unknown) => value is T = (value): value is T =>
+    typeof value === typeof initial
+): [T, (value: T) => void] {
+  const [value, setValue] = useState<T>(() => {
+    try {
+      const stored = localStorage.getItem(key);
+      if (stored === null) return initial;
+      const parsed: unknown = JSON.parse(stored);
+      return isValid(parsed) ? parsed : initial;
+    } catch {
+      return initial;
+    }
+  });
+  const store = useCallback(
+    (next: T) => {
+      localStorage.setItem(key, JSON.stringify(next));
+      setValue(next);
+    },
+    [key]
+  );
+  return [value, store];
+}
+
+/** A rotating chevron for things that expand */
+export function ExpandIcon({
+  open,
+  fontSize = "medium",
+}: {
+  open: boolean;
+  fontSize?: "small" | "medium";
+}) {
+  return (
+    <ExpandMore
+      fontSize={fontSize}
+      sx={{
+        color: "text.secondary",
+        transform: open ? "none" : "rotate(-90deg)",
+        transition: "transform 200ms cubic-bezier(0.16, 1, 0.3, 1)",
+      }}
+    />
+  );
+}
+
+/** A section heading that folds its content away when clicked */
+export function CollapsibleSection({
+  title,
+  open,
+  onToggle,
+  children,
+}: {
+  title: React.ReactNode;
+  open: boolean;
+  onToggle: (open: boolean) => void;
+  children: React.ReactNode;
+}) {
+  const contentId = useId();
+  return (
+    <Box sx={{ mt: 5, "&:first-of-type": { mt: 0 } }}>
+      <Typography variant="h5" component="h2" sx={{ mb: open ? 2 : 0, transition: "margin 200ms" }}>
+        <ButtonBase
+          onClick={() => onToggle(!open)}
+          aria-expanded={open}
+          aria-controls={contentId}
+          sx={{
+            font: "inherit",
+            gap: 0.5,
+            borderRadius: 1,
+            pr: 1,
+            "&:hover .MuiSvgIcon-root, &:focus-visible .MuiSvgIcon-root": {
+              color: "text.primary",
+            },
+          }}
+        >
+          {title}
+          <ExpandIcon open={open} />
+        </ButtonBase>
+      </Typography>
+      <Collapse in={open} id={contentId}>
+        {children}
+      </Collapse>
+    </Box>
   );
 }

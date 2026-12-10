@@ -39,19 +39,57 @@ export type FoldersStatus =
 
 type LoadStatus = "loading" | "ready" | "error";
 
+/** A playlist or folder the user hid from the library */
+export type HiddenItem = {
+  type: "playlist" | "folder";
+  id: string;
+  /** Kept so it can be listed even after it leaves the library */
+  name: string;
+};
+
+export type FolderEntry = {
+  /** Its children leave out what's hidden */
+  folder: LibraryFolder;
+  /** The folders leading to it, for breadcrumbs */
+  path: LibraryFolder[];
+  /** Hidden itself or inside a hidden folder */
+  hidden: boolean;
+};
+
+const HIDDEN_KEY = "spotify.hiddenItems";
+
+function loadHidden(): HiddenItem[] {
+  try {
+    const value = JSON.parse(localStorage.getItem(HIDDEN_KEY) ?? "[]");
+    return Array.isArray(value) ? value : [];
+  } catch {
+    return [];
+  }
+}
+
+function hiddenKey(item: Pick<HiddenItem, "type" | "id">) {
+  return `${item.type}:${item.id}`;
+}
+
 type SpotifyLibraryValue = {
   user?: SpotifyUser;
   status: LoadStatus;
   error?: string;
+  /** Every playlist, hidden ones included */
   playlists: SpotifyPlaylist[];
   playlistsById: Record<string, SpotifyPlaylist>;
-  /** The library's top level, in folders when they're on */
+  /** The library's top level, in folders when they're on, without hidden items */
   root: LibraryNode[];
-  /** Each folder with the folders leading to it, for breadcrumbs */
-  folders: Record<string, { folder: LibraryFolder; path: LibraryFolder[] }>;
+  /** Every folder, hidden ones included */
+  folders: Record<string, FolderEntry>;
+  /** Whether a playlist shows in the library: not hidden or in a hidden folder */
+  isPlaylistVisible: (id: string) => boolean;
+  hidden: HiddenItem[];
+  hide: (item: HiddenItem) => void;
+  unhide: (item: Pick<HiddenItem, "type" | "id">) => void;
+  unhideAll: () => void;
   foldersStatus: FoldersStatus;
   foldersError?: string;
-  /** The account the folders login belongs to, when it isn't the player's */
   refresh: () => void;
   enableFolders: () => Promise<void>;
   disableFolders: () => Promise<void>;
@@ -72,32 +110,35 @@ export function useSpotifyLibrary() {
 /**
  * Put the playlists into the folder tree, in the user's library order.
  * Playlists the tree doesn't know about (e.g. followed since it was read) go
- * at the top level, and folders left empty are dropped.
+ * at the top level, and folders left empty are dropped. Hidden playlists and
+ * folders are left out of the tree, but hidden folders stay in `folders` so
+ * they can still be opened and listed.
  */
 function buildLibrary(
   playlists: SpotifyPlaylist[],
-  tree: SpotifyRootlistNode[] | null
+  tree: SpotifyRootlistNode[] | null,
+  hidden: Set<string>
 ) {
   const byId: Record<string, SpotifyPlaylist> = {};
   for (const playlist of playlists) {
     byId[playlist.id] = playlist;
   }
   const folders: SpotifyLibraryValue["folders"] = {};
+  const visible = new Set<string>();
+  const isHidden = (type: HiddenItem["type"], id: string) =>
+    hidden.has(hiddenKey({ type, id }));
 
-  if (!tree) {
-    return {
-      byId,
-      folders,
-      root: playlists.map(
-        (playlist): LibraryNode => ({ type: "playlist", playlist })
-      ),
-    };
-  }
-
+  // Playlists placed somewhere in the tree, visible or not, so they don't
+  // turn up again at the top level
   const placed = new Set<string>();
+  /**
+   * A hidden folder keeps its own children, so it looks the same when opened
+   * or unhidden, but nothing inside it counts as visible.
+   */
   function convert(
     nodes: SpotifyRootlistNode[],
-    path: LibraryFolder[]
+    path: LibraryFolder[],
+    inHidden: boolean
   ): LibraryNode[] {
     const result: LibraryNode[] = [];
     for (const node of nodes) {
@@ -105,9 +146,13 @@ function buildLibrary(
         const playlist = byId[node.id];
         if (playlist && !placed.has(node.id)) {
           placed.add(node.id);
-          result.push({ type: "playlist", playlist });
+          if (!isHidden("playlist", node.id)) {
+            result.push({ type: "playlist", playlist });
+            if (!inHidden) visible.add(node.id);
+          }
         }
       } else {
+        const selfHidden = isHidden("folder", node.id);
         const folder: LibraryFolder = {
           type: "folder",
           id: node.id,
@@ -115,14 +160,24 @@ function buildLibrary(
           children: [],
           playlistCount: 0,
         };
-        folder.children = convert(node.children, [...path, folder]);
+        folder.children = convert(
+          node.children,
+          [...path, folder],
+          inHidden || selfHidden
+        );
         folder.playlistCount = folder.children.reduce(
           (count, child) =>
             count + (child.type === "folder" ? child.playlistCount : 1),
           0
         );
-        if (folder.playlistCount > 0) {
-          folders[folder.id] = { folder, path };
+        if (folder.playlistCount > 0 || selfHidden) {
+          folders[folder.id] = {
+            folder,
+            path,
+            hidden: inHidden || selfHidden,
+          };
+        }
+        if (folder.playlistCount > 0 && !selfHidden) {
           result.push(folder);
         }
       }
@@ -130,13 +185,14 @@ function buildLibrary(
     return result;
   }
 
-  const root = convert(tree, []);
+  const root = tree ? convert(tree, [], false) : [];
   for (const playlist of playlists) {
-    if (!placed.has(playlist.id)) {
+    if (!placed.has(playlist.id) && !isHidden("playlist", playlist.id)) {
+      visible.add(playlist.id);
       root.push({ type: "playlist", playlist });
     }
   }
-  return { byId, folders, root };
+  return { byId, folders, root, visible };
 }
 
 export function SpotifyLibraryProvider({
@@ -157,6 +213,33 @@ export function SpotifyLibraryProvider({
   const [foldersChecked, setFoldersChecked] = useState(false);
   const [foldersError, setFoldersError] = useState<string>();
   const [reloadKey, setReloadKey] = useState(0);
+  const [hidden, setHidden] = useState<HiddenItem[]>(loadHidden);
+
+  const saveHidden = useCallback(
+    (update: (current: HiddenItem[]) => HiddenItem[]) =>
+      setHidden((current) => {
+        const next = update(current);
+        localStorage.setItem(HIDDEN_KEY, JSON.stringify(next));
+        return next;
+      }),
+    []
+  );
+  const hide = useCallback(
+    (item: HiddenItem) =>
+      saveHidden((current) => [
+        { type: item.type, id: item.id, name: item.name },
+        ...current.filter((other) => hiddenKey(other) !== hiddenKey(item)),
+      ]),
+    [saveHidden]
+  );
+  const unhide = useCallback(
+    (item: Pick<HiddenItem, "type" | "id">) =>
+      saveHidden((current) =>
+        current.filter((other) => hiddenKey(other) !== hiddenKey(item))
+      ),
+    [saveHidden]
+  );
+  const unhideAll = useCallback(() => saveHidden(() => []), [saveHidden]);
 
   const loadFolders = useCallback(async (userId: string) => {
     setFoldersLoading(true);
@@ -247,14 +330,20 @@ export function SpotifyLibraryProvider({
     ? "mismatch"
     : "on";
 
+  const hiddenKeys = useMemo(() => new Set(hidden.map(hiddenKey)), [hidden]);
   const library = useMemo(
     () =>
       buildLibrary(
         playlists,
         // Keep showing folders while they reload, unless loading failed
-        folderData?.status === "ok" && !foldersError ? folderData.tree : null
+        folderData?.status === "ok" && !foldersError ? folderData.tree : null,
+        hiddenKeys
       ),
-    [playlists, folderData, foldersError]
+    [playlists, folderData, foldersError, hiddenKeys]
+  );
+  const isPlaylistVisible = useCallback(
+    (id: string) => library.visible.has(id),
+    [library.visible]
   );
 
   return (
@@ -267,6 +356,11 @@ export function SpotifyLibraryProvider({
         playlistsById: library.byId,
         root: library.root,
         folders: library.folders,
+        isPlaylistVisible,
+        hidden,
+        hide,
+        unhide,
+        unhideAll,
         foldersStatus,
         foldersError,
         refresh,
