@@ -76,6 +76,22 @@ const api = {
   getPathForFile: (file: File) => {
     return webUtils.getPathForFile(file);
   },
+  spotifyGetClientId: (): string => {
+    return ipcRenderer.sendSync("SPOTIFY_GET_CLIENT_ID");
+  },
+  spotifyGetRedirectUri: (): string => {
+    return ipcRenderer.sendSync("SPOTIFY_GET_REDIRECT_URI");
+  },
+  spotifyLogin: (clientId: string): Promise<void> => {
+    return ipcRenderer.invoke("SPOTIFY_LOGIN", clientId);
+  },
+  spotifyLogout: (): Promise<void> => {
+    return ipcRenderer.invoke("SPOTIFY_LOGOUT");
+  },
+  /** Resolves to null when the user isn't logged in */
+  spotifyGetAccessToken: (): Promise<string | null> => {
+    return ipcRenderer.invoke("SPOTIFY_GET_ACCESS_TOKEN");
+  },
 };
 
 declare global {

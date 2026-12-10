@@ -22,6 +22,8 @@ import { Soundboard } from "../features/soundboards/Soundboard";
 import { useSoundboardPlayback } from "../features/soundboards/useSoundboardPlayback";
 import { SoundboardRemote } from "../features/soundboards/SoundboardRemote";
 import { SoundboardPlaybackSync } from "../features/soundboards/SoundboardPlaybackSync";
+import { SpotifyProvider } from "../features/spotify/SpotifyProvider";
+import { Spotify } from "../features/spotify/Spotify";
 
 const WallPaper = styled("div")({
   position: "fixed",
@@ -45,7 +47,7 @@ export function App() {
   const soundboard = useSoundboardPlayback(handleError);
 
   return (
-    <>
+    <SpotifyProvider onError={handleError}>
       <WallPaper />
       <Routes>
         <Route
@@ -62,6 +64,7 @@ export function App() {
           path="playlists/:playlistId"
           element={<Playlist onPlay={playlist.play} />}
         />
+        <Route path="spotify" element={<Spotify onError={handleError} />} />
         <Route
           path="soundboards"
           element={<Soundboards onPlay={soundboard.play} />}
@@ -107,6 +110,6 @@ export function App() {
       >
         <Alert severity="error">{errorMessage}</Alert>
       </Snackbar>
-    </>
+    </SpotifyProvider>
   );
 }
