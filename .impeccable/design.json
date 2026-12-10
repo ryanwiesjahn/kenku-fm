@@ -1,0 +1,448 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-10T00:00:00Z",
+  "title": "Design System: Kenku FM",
+  "extensions": {
+    "colorMeta": {
+      "ink-ground": {
+        "role": "neutral",
+        "displayName": "Ink Ground",
+        "canonical": "#0E1420",
+        "tonalRamp": [
+          "#0A0F18",
+          "#0E1420",
+          "#141C2B",
+          "#1B2436",
+          "#222C3E",
+          "#2F3A50",
+          "#8D99B1",
+          "#E8ECF3"
+        ]
+      },
+      "ink-panel": {
+        "role": "neutral",
+        "displayName": "Ink Panel",
+        "canonical": "#0A0F18",
+        "tonalRamp": [
+          "#0A0F18",
+          "#0E1420",
+          "#141C2B",
+          "#1B2436",
+          "#222C3E",
+          "#2F3A50",
+          "#8D99B1",
+          "#E8ECF3"
+        ]
+      },
+      "ink-raised": {
+        "role": "neutral",
+        "displayName": "Ink Raised",
+        "canonical": "#141C2B",
+        "tonalRamp": [
+          "#0A0F18",
+          "#0E1420",
+          "#141C2B",
+          "#1B2436",
+          "#222C3E",
+          "#2F3A50",
+          "#8D99B1",
+          "#E8ECF3"
+        ]
+      },
+      "ink-raised-high": {
+        "role": "neutral",
+        "displayName": "Ink Raised High",
+        "canonical": "#1B2436",
+        "tonalRamp": [
+          "#0A0F18",
+          "#0E1420",
+          "#141C2B",
+          "#1B2436",
+          "#222C3E",
+          "#2F3A50",
+          "#8D99B1",
+          "#E8ECF3"
+        ]
+      },
+      "ink-rule": {
+        "role": "neutral",
+        "displayName": "Rule",
+        "canonical": "#222C3E",
+        "tonalRamp": [
+          "#0A0F18",
+          "#0E1420",
+          "#141C2B",
+          "#1B2436",
+          "#222C3E",
+          "#2F3A50",
+          "#8D99B1",
+          "#E8ECF3"
+        ]
+      },
+      "ink-rule-strong": {
+        "role": "neutral",
+        "displayName": "Rule Strong",
+        "canonical": "#2F3A50",
+        "tonalRamp": [
+          "#0A0F18",
+          "#0E1420",
+          "#141C2B",
+          "#1B2436",
+          "#222C3E",
+          "#2F3A50",
+          "#8D99B1",
+          "#E8ECF3"
+        ]
+      },
+      "ink-text": {
+        "role": "neutral",
+        "displayName": "Text",
+        "canonical": "#E8ECF3",
+        "tonalRamp": [
+          "#0A0F18",
+          "#0E1420",
+          "#141C2B",
+          "#1B2436",
+          "#222C3E",
+          "#2F3A50",
+          "#8D99B1",
+          "#E8ECF3"
+        ]
+      },
+      "ink-text-secondary": {
+        "role": "neutral",
+        "displayName": "Text Secondary",
+        "canonical": "#A9B3C7",
+        "tonalRamp": [
+          "#0A0F18",
+          "#0E1420",
+          "#141C2B",
+          "#1B2436",
+          "#222C3E",
+          "#2F3A50",
+          "#8D99B1",
+          "#E8ECF3"
+        ]
+      },
+      "ink-text-muted": {
+        "role": "neutral",
+        "displayName": "Text Muted",
+        "canonical": "#8D99B1",
+        "tonalRamp": [
+          "#0A0F18",
+          "#0E1420",
+          "#141C2B",
+          "#1B2436",
+          "#222C3E",
+          "#2F3A50",
+          "#8D99B1",
+          "#E8ECF3"
+        ]
+      },
+      "lamp-go": {
+        "role": "primary",
+        "displayName": "GO Green",
+        "canonical": "#3DBE7A",
+        "tonalRamp": [
+          "#14291E",
+          "#234E37",
+          "#307952",
+          "#3AAB70",
+          "#5DC68E",
+          "#8ED2AE",
+          "#BDE1CE",
+          "#E8F3ED"
+        ]
+      },
+      "lamp-go-hover": {
+        "role": "primary",
+        "displayName": "GO Green Hover",
+        "canonical": "#52CC8B"
+      },
+      "lamp-go-wash": {
+        "role": "primary",
+        "displayName": "GO Wash (12%)",
+        "canonical": "rgba(61, 190, 122, 0.12)"
+      },
+      "lamp-go-wash-high": {
+        "role": "primary",
+        "displayName": "GO Wash High (18%)",
+        "canonical": "rgba(61, 190, 122, 0.18)"
+      },
+      "lamp-standby": {
+        "role": "secondary",
+        "displayName": "Standby Amber",
+        "canonical": "#F2B134",
+        "tonalRamp": [
+          "#30240D",
+          "#5D4413",
+          "#936815",
+          "#D39112",
+          "#ECAE37",
+          "#EAC276",
+          "#EDD8B0",
+          "#F7F0E4"
+        ]
+      },
+      "lamp-standby-wash": {
+        "role": "secondary",
+        "displayName": "Standby Wash (12%)",
+        "canonical": "rgba(242, 177, 52, 0.12)"
+      },
+      "lamp-stop": {
+        "role": "tertiary",
+        "displayName": "Stop Red",
+        "canonical": "#F0656A",
+        "tonalRamp": [
+          "#2F0E0F",
+          "#5B1618",
+          "#8F1A1E",
+          "#CD191F",
+          "#E63D43",
+          "#E67A7E",
+          "#EBB2B4",
+          "#F6E4E5"
+        ]
+      },
+      "lamp-off": {
+        "role": "neutral",
+        "displayName": "Unlit Lamp",
+        "canonical": "#2A3448"
+      },
+      "running-light": {
+        "role": "tertiary",
+        "displayName": "Running Light",
+        "canonical": "#8FB0FF",
+        "tonalRamp": [
+          "#0A1633",
+          "#0E2762",
+          "#0D379B",
+          "#0546E0",
+          "#2B67F8",
+          "#6E95F1",
+          "#ACC0F1",
+          "#E2E9F8"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "cue-number": {
+        "displayName": "Cue Number",
+        "purpose": "Q-numbers in the prompt-book margin; colored by cue state."
+      },
+      "go-label": {
+        "displayName": "GO Label",
+        "purpose": "The GO button label, e.g. \"GO Q5\"."
+      },
+      "headline": {
+        "displayName": "Headline (h3; h1–h4 share the Archivo 800 recipe)",
+        "purpose": "Page titles such as the setlist name."
+      },
+      "title": {
+        "displayName": "Title (h6)",
+        "purpose": "Section headings such as \"Effects\"."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Default text; cue titles at 600."
+      },
+      "body-small": {
+        "displayName": "Body Small",
+        "purpose": "Notes, sources, helper lines, notices."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Captions, timestamps, effect tile state, GO caption."
+      },
+      "cue-status": {
+        "displayName": "Cue Status",
+        "purpose": "Uppercase status column in a cue row (Standby, Live, Going…, Paused, Called). Data, not a heading."
+      }
+    },
+    "shadows": [
+      {
+        "name": "floating",
+        "value": "0 12px 32px rgba(0, 0, 0, 0.45)",
+        "purpose": "Menus and autocomplete listboxes only."
+      },
+      {
+        "name": "modal",
+        "value": "0 24px 64px rgba(0, 0, 0, 0.55)",
+        "purpose": "Dialogs only."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Every state change: 150ms for buttons, reveals and tiles; 180ms for lamps and row tints; 240ms for text entering the GO bar."
+      },
+      {
+        "name": "lamp-going",
+        "value": "opacity 1 → 0.35, 0.9s ease-in-out infinite",
+        "purpose": "Incoming lamp until audio starts; none under reduced motion."
+      },
+      {
+        "name": "incoming-ring",
+        "value": "2px GO-green outline, alpha 1 → 0.3, 1.2s ease-in-out infinite",
+        "purpose": "Cover or item the player is switching to; steady under reduced motion."
+      },
+      {
+        "name": "text-enter",
+        "value": "240ms expo-out, fade + 6px slide up",
+        "purpose": "Now-playing text that just changed; none under reduced motion."
+      },
+      {
+        "name": "go-bar-starting",
+        "value": "2px indeterminate GO-green line along the GO bar's top edge",
+        "purpose": "While audio is starting; a static full line under reduced motion."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "go-bar-compact",
+        "value": "650px"
+      },
+      {
+        "name": "go-bar-full",
+        "value": "900px"
+      },
+      {
+        "name": "effects-drawer",
+        "value": "1100px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "GO Button",
+      "kind": "button",
+      "refersTo": "button-go",
+      "description": "Fires the standby cue. Names its number; caption and Space keycap below on the full bar.",
+      "html": "<div class=\"ds-go-wrap\"><button class=\"ds-go\">GO Q5</button><div class=\"ds-go-cap\"><span>Dragon wakes</span><kbd class=\"ds-kbd\">Space</kbd></div></div><div class=\"ds-go-wrap\"><button class=\"ds-go\" disabled>GO</button></div>",
+      "css": ".ds-go-wrap{display:inline-flex;flex-direction:column;gap:4px;width:200px;margin-right:12px;vertical-align:top}.ds-go{height:64px;min-width:176px;border:0;border-radius:8px;background:#3DBE7A;color:#0E1420;font-family:Archivo,-apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif;font-weight:800;font-size:26px;letter-spacing:.02em;line-height:1;cursor:pointer;transition:background-color 150ms cubic-bezier(0.16,1,0.3,1)}.ds-go:hover{background:#52CC8B}.ds-go:focus-visible{outline:2px solid #8FB0FF;outline-offset:2px}.ds-go:disabled{background:#2A3448;color:#A9B3C7;cursor:default}.ds-go-cap{display:flex;align-items:center;gap:8px;font-family:-apple-system,BlinkMacSystemFont,\"Segoe UI\",Roboto,Helvetica,Arial,sans-serif;font-size:12px;line-height:18px;color:#A9B3C7}.ds-go-cap span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ds-kbd{padding:0 6px;font:inherit;font-size:11px;line-height:16px;color:#A9B3C7;background:#141C2B;border:1px solid #2F3A50;border-radius:4px}"
+    },
+    {
+      "name": "Cue Rows",
+      "kind": "custom",
+      "refersTo": "cue-row",
+      "description": "The running order: margin Q-number with a 1px rule, lamp, title and note, source, status, hover-revealed actions. Shows idle, standby, live, incoming, paused and called.",
+      "html": "<div class=\"ds-cues\"><div class=\"ds-cue is-called\"><div class=\"ds-q\">Q1</div><span class=\"ds-lamp\"></span><div class=\"ds-t\"><b>Tavern at dusk</b></div><div class=\"ds-src\">Spotify · 24 songs</div><div class=\"ds-st\">Called</div><div class=\"ds-act\"><button class=\"ds-btn-o\">Standby</button></div></div><div class=\"ds-cue is-live\"><div class=\"ds-q\">Q2</div><span class=\"ds-lamp\"></span><div class=\"ds-t\"><b>The long road</b><i>when they leave town</i></div><div class=\"ds-src\">Spotify · 18 songs</div><div class=\"ds-st\">Live</div><div class=\"ds-act\"><button class=\"ds-btn-o\"></button></div></div><div class=\"ds-cue is-standby\"><div class=\"ds-q\">Q3</div><span class=\"ds-lamp\"></span><div class=\"ds-t\"><b>Ambush</b></div><div class=\"ds-src\">Kenku · 6 tracks</div><div class=\"ds-st\">Standby</div><div class=\"ds-act\"><button class=\"ds-btn-o\">Clear</button></div></div><div class=\"ds-cue is-incoming\"><div class=\"ds-q\">Q4</div><span class=\"ds-lamp\"></span><div class=\"ds-t\"><b>Dragon wakes</b></div><div class=\"ds-src\">Spotify · 12 songs</div><div class=\"ds-st\">Going…</div><div class=\"ds-act\"><button class=\"ds-btn-o\"></button></div></div><div class=\"ds-cue is-paused\"><div class=\"ds-q\">Q5</div><span class=\"ds-lamp\"></span><div class=\"ds-t\"><b>Campfire</b></div><div class=\"ds-src\">Kenku · 9 tracks</div><div class=\"ds-st\">Paused</div><div class=\"ds-act\"><button class=\"ds-btn-o\"></button></div></div><div class=\"ds-cue \"><div class=\"ds-q\">Q6</div><span class=\"ds-lamp\"></span><div class=\"ds-t\"><b>Victory</b></div><div class=\"ds-src\">Spotify · 7 songs</div><div class=\"ds-st\"></div><div class=\"ds-act\"><button class=\"ds-btn-o\">Standby</button></div></div></div>",
+      "css": ".ds-cues{background:#0E1420;font-family:-apple-system,BlinkMacSystemFont,\"Segoe UI\",Roboto,Helvetica,Arial,sans-serif;color:#E8ECF3;width:760px}.ds-cue{display:grid;grid-template-columns:84px 16px minmax(0,1fr) 150px 84px 90px;column-gap:12px;align-items:center;min-height:60px;padding-right:8px;border-bottom:1px solid #222C3E;transition:background-color 180ms cubic-bezier(0.16,1,0.3,1)}.ds-cue:hover{background:rgba(232,236,243,.04)}.ds-q{align-self:stretch;display:flex;align-items:center;justify-content:flex-end;padding-right:12px;border-right:1px solid #2F3A50;font-family:Archivo,-apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif;font-weight:800;font-size:1.25rem;line-height:1;font-variant-numeric:tabular-nums;color:#A9B3C7}.ds-lamp{width:12px;height:12px;border-radius:50%;box-sizing:border-box;border:2px solid #2A3448;background:#2A3448;transition:background-color 180ms cubic-bezier(0.16,1,0.3,1),border-color 180ms cubic-bezier(0.16,1,0.3,1)}.ds-t{min-width:0;padding:8px 0;font-size:.9375rem}.ds-t b{display:block;font-weight:600}.ds-t i{display:block;font-style:normal;font-size:.8125rem;color:#A9B3C7}.ds-src{font-size:.8125rem;color:#A9B3C7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ds-st{font-size:.6875rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#8D99B1}.ds-act{display:flex;justify-content:flex-end}.ds-btn-o{opacity:0;transition:opacity 150ms cubic-bezier(0.16,1,0.3,1);padding:2px 10px;border-radius:6px;border:1px solid #2F3A50;background:transparent;color:#E8ECF3;font:600 .8125rem/1.6 -apple-system,BlinkMacSystemFont,sans-serif;cursor:pointer}.ds-btn-o:empty{display:none}.ds-cue:hover .ds-btn-o,.ds-cue:focus-within .ds-btn-o{opacity:1}.ds-btn-o:hover{border-color:#8D99B1;background:rgba(232,236,243,.06)}.ds-btn-o:focus-visible{outline:2px solid #8FB0FF;outline-offset:2px}.is-standby,.is-standby:hover{background:rgba(242,177,52,.12)}.is-standby .ds-q,.is-standby .ds-st{color:#F2B134}.is-standby .ds-lamp{background:#F2B134;border-color:#F2B134}.is-live,.is-live:hover,.is-incoming,.is-incoming:hover,.is-paused,.is-paused:hover{background:rgba(61,190,122,.12)}.is-live .ds-q,.is-live .ds-st,.is-incoming .ds-q,.is-incoming .ds-st,.is-paused .ds-q,.is-paused .ds-st{color:#3DBE7A}.is-live .ds-lamp,.is-incoming .ds-lamp{background:#3DBE7A;border-color:#3DBE7A}.is-paused .ds-lamp{background:transparent;border-color:#3DBE7A}@keyframes ds-going{0%,100%{opacity:1}50%{opacity:.35}}.is-incoming .ds-lamp{animation:ds-going .9s ease-in-out infinite}@media (prefers-reduced-motion:reduce){.is-incoming .ds-lamp{animation:none}}.is-called .ds-q{color:#8D99B1}.is-called .ds-t b{color:#A9B3C7}"
+    },
+    {
+      "name": "Outlined Button",
+      "kind": "button",
+      "refersTo": "button-outlined",
+      "description": "The default secondary action: Standby, Clear, Rename, Delete, Effects.",
+      "html": "<button class=\"ds-btn-out\">Rename</button> <button class=\"ds-btn-out\">Delete</button>",
+      "css": ".ds-btn-out{padding:4px 10px;border-radius:6px;border:1px solid #2F3A50;background:transparent;color:#E8ECF3;font-family:-apple-system,BlinkMacSystemFont,\"Segoe UI\",Roboto,Helvetica,Arial,sans-serif;font-weight:600;font-size:.8125rem;line-height:1.75;cursor:pointer;transition:background-color 150ms cubic-bezier(0.16,1,0.3,1),border-color 150ms cubic-bezier(0.16,1,0.3,1)}.ds-btn-out:hover{border-color:#8D99B1;background:rgba(232,236,243,.06)}.ds-btn-out:focus-visible{outline:2px solid #8FB0FF;outline-offset:2px}"
+    },
+    {
+      "name": "Destructive Confirm",
+      "kind": "button",
+      "refersTo": "button-destructive",
+      "description": "Contained stop-red button, used only to confirm a delete in a dialog.",
+      "html": "<button class=\"ds-btn-text\">Cancel</button> <button class=\"ds-btn-stop\">Delete</button>",
+      "css": ".ds-btn-text,.ds-btn-stop{padding:6px 16px;border-radius:6px;border:0;font-family:-apple-system,BlinkMacSystemFont,\"Segoe UI\",Roboto,Helvetica,Arial,sans-serif;font-weight:600;font-size:.875rem;cursor:pointer;transition:background-color 150ms cubic-bezier(0.16,1,0.3,1)}.ds-btn-text{background:transparent;color:#E8ECF3}.ds-btn-text:hover{background:rgba(232,236,243,.06)}.ds-btn-stop{background:#F0656A;color:#0E1420}.ds-btn-text:focus-visible,.ds-btn-stop:focus-visible{outline:2px solid #8FB0FF;outline-offset:2px}"
+    },
+    {
+      "name": "Effect Tiles",
+      "kind": "custom",
+      "refersTo": "effect-tile",
+      "description": "Soundboard sounds in the effects rail; playing tiles light green with a progress line for one-shots.",
+      "html": "<div class=\"ds-fx\"><button class=\"ds-tile\"><b>Rain on canvas</b><small>Loop</small></button><button class=\"ds-tile is-on\" aria-pressed=\"true\"><b>Door creak</b><small>Playing</small><span style=\"width:40%\"></span></button></div>",
+      "css": ".ds-fx{display:grid;grid-template-columns:repeat(2,160px);gap:8px;padding:20px;background:#0A0F18}.ds-tile{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:64px;padding:10px;text-align:left;border:0;border-radius:6px;background:#141C2B;box-shadow:inset 0 0 0 1px #222C3E;color:#E8ECF3;font-family:-apple-system,BlinkMacSystemFont,\"Segoe UI\",Roboto,Helvetica,Arial,sans-serif;cursor:pointer;transition:background-color 150ms cubic-bezier(0.16,1,0.3,1),box-shadow 150ms cubic-bezier(0.16,1,0.3,1)}.ds-tile:hover{background:#1B2436}.ds-tile:focus-visible{outline:2px solid #8FB0FF;outline-offset:2px}.ds-tile b{font-weight:600;font-size:.8125rem;line-height:1.3}.ds-tile small{font-size:.75rem;color:#8D99B1}.ds-tile.is-on{background:rgba(61,190,122,.12);box-shadow:inset 0 0 0 1px #3DBE7A}.ds-tile.is-on:hover{background:rgba(61,190,122,.18)}.ds-tile.is-on small{color:#3DBE7A}.ds-tile span{position:absolute;left:0;bottom:0;height:2px;background:#3DBE7A}"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Inline setlist name field and other inputs: raised fill, strong rule stroke.",
+      "html": "<input class=\"ds-input\" placeholder=\"Dragonfall · Session 14\">",
+      "css": ".ds-input{width:280px;padding:8.5px 14px;border-radius:6px;border:1px solid #2F3A50;background:#141C2B;color:#E8ECF3;caret-color:#8FB0FF;font-family:-apple-system,BlinkMacSystemFont,\"Segoe UI\",Roboto,Helvetica,Arial,sans-serif;font-size:.9375rem}.ds-input::placeholder{color:#8D99B1}.ds-input:hover{border-color:#8D99B1}.ds-input:focus-visible{outline:2px solid #8FB0FF;outline-offset:2px}.ds-input::selection{background:rgba(143,176,255,.32)}"
+    },
+    {
+      "name": "Menu",
+      "kind": "custom",
+      "refersTo": "menu",
+      "description": "Floating menu on raised-high with a strong rule border and the one floating shadow.",
+      "html": "<div class=\"ds-menu\" role=\"menu\"><div class=\"ds-mi\" tabindex=\"0\">Open playlist</div><div class=\"ds-mi\" tabindex=\"0\">Edit note</div><div class=\"ds-mi\" tabindex=\"0\">Move up</div><div class=\"ds-mi ds-stop\" tabindex=\"0\">Remove cue</div></div>",
+      "css": ".ds-menu{width:180px;padding:8px 0;background:#1B2436;border:1px solid #2F3A50;border-radius:6px;box-shadow:0 12px 32px rgba(0,0,0,.45);font-family:-apple-system,BlinkMacSystemFont,\"Segoe UI\",Roboto,Helvetica,Arial,sans-serif;font-size:.9375rem;color:#E8ECF3}.ds-mi{padding:6px 16px;cursor:pointer}.ds-mi:hover{background:rgba(232,236,243,.06)}.ds-mi:focus-visible{outline:2px solid #8FB0FF;outline-offset:-2px}.ds-stop{color:#F0656A}"
+    },
+    {
+      "name": "Side Nav Item",
+      "kind": "nav",
+      "refersTo": "nav-item-selected",
+      "description": "Shell drawer list items: inset 8px, 6px corners, raised-high when selected. Theme-only; the shell is not yet restyled.",
+      "html": "<nav class=\"ds-nav\"><a class=\"ds-ni is-sel\" href=\"#\">Kenku Player</a><a class=\"ds-ni\" href=\"#\">YouTube</a><a class=\"ds-ni\" href=\"#\">Settings</a></nav>",
+      "css": ".ds-nav{width:240px;padding:4px 0;background:#0A0F18;font-family:-apple-system,BlinkMacSystemFont,\"Segoe UI\",Roboto,Helvetica,Arial,sans-serif;}.ds-ni{display:block;margin:2px 8px;padding:8px 16px;border-radius:6px;color:#E8ECF3;text-decoration:none;font-size:.9375rem}.ds-ni:hover{background:rgba(232,236,243,.06)}.ds-ni.is-sel{background:#1B2436}.ds-ni:focus-visible{outline:2px solid #8FB0FF;outline-offset:2px}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Prompt Book",
+    "overview": "The GM calls the show. The main surface is a stage manager's prompt book: a running order of numbered cues, each one a mood, with a margin column that carries the Q-number and a cue light. A cue sits dark, gets put on standby in amber, and goes green on GO. Everything else in the room stays in the dark blue of running lights so the lamps can be read at a glance from beside a VTT and a Discord window.\n\nThe system is flat and quiet. Depth comes from three navy ink layers and 1px rules, never from shadows on resting surfaces. Color is a signal, not decoration: if something is colored, it is telling the GM what the players hear or what fires next. The type does the same split. A heavy grotesk (Archivo 800) marks the things a GM calls out loud, the Q-numbers and GO, and the platform sans carries everything that is read rather than called.\n\nIt replaces a stock Material dark theme (lavender accent, 16px corners on everything, elevation shadows, cover-art tiles) that read as a generic media library. That look is an anti-reference.",
+    "keyCharacteristics": [
+      "Navy ink ground in three layers, with a cooler, darker panel for side rails and the GO bar",
+      "Color only from flat cue lamps: amber standby, green GO/live, red stop; one blue running light for focus and selection",
+      "Archivo 800 for Q-numbers, the GO label and page titles; platform sans for everything else",
+      "A prompt-book margin column with a 1px rule, 1px rules between cues, 6px corners",
+      "Motion only on state changes: 150 to 240ms expo-out, with a pulse while audio is starting",
+      "Space is GO; the playhead advances after each GO; arrow keys arm cues"
+    ],
+    "rules": [
+      {
+        "name": "The Lamps Only Rule",
+        "body": "Color comes only from the lamps on a navy ink ground. Green means live or GO, amber means standby, red means stop or destroy. Nothing else on screen gets a hue, and a lamp color is never used for decoration or branding.",
+        "section": "colors"
+      },
+      {
+        "name": "The Running Light Rule",
+        "body": "The blue running light marks where the keyboard is (focus, caret, selection) and nothing else.",
+        "section": "colors"
+      },
+      {
+        "name": "The 4.5 Floor Rule",
+        "body": "Every text token (text, secondary, muted) and every lamp used as text clears 4.5:1 on ground, panel, raised and raised-high. Muted text bottoms out at 5.4:1 on raised-high; stop red at 5.0:1. Do not add a dimmer text color or use opacity to fade text; MUI's disabled opacity is overridden for the same reason.",
+        "section": "colors"
+      },
+      {
+        "name": "The Called Aloud Rule",
+        "body": "Archivo 800 is for Q-numbers, the GO label and h1 to h4 page titles. Labels, data, buttons, status text and everything else use the platform sans. If you wouldn't say it into a headset, it isn't in Archivo.",
+        "section": "typography"
+      },
+      {
+        "name": "The Rules Not Shadows Rule",
+        "body": "Separation on the page comes from 1px rules and ink layers. A shadow means the surface is floating above the page (menu, autocomplete, dialog) and is never used on rows, cards, tiles, bars or buttons.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Margin Column Rule",
+        "body": "The prompt-book margin is an 84px column, right-aligned, holding the Q-number (and a drag handle on hover in a setlist), closed by a 1px strong rule that runs the full row height. Lamps sit just outside it.",
+        "section": "shapes"
+      }
+    ],
+    "dos": [
+      "Do take color only from the lamps: GO green for live and GO, standby amber for armed, stop red for destructive actions and errors, on the navy ink layers.",
+      "Do show cue state with the lamp, the Q-number color and the status label together: idle unlit, standby amber, incoming green pulsing (steady under reduced motion), live green, paused hollow green, called dimmed.",
+      "Do keep Space as GO for the standby cue, advance standby to the next cue in the running order after each GO, and let ↑ / ↓ arm cues.",
+      "Do set Q-numbers and the GO label in Archivo 800 with tabular figures, and nothing else outside h1 to h4.",
+      "Do separate with 1px rules (rule between cues, rule-strong for the number margin and header) and use the 6px radius.",
+      "Do animate only state changes, at 150 to 240ms with the expo-out ease (cubic-bezier(0.16, 1, 0.3, 1)), and give every animation a reduced-motion fallback.",
+      "Do keep every text token at 4.5:1 or better on ground, panel, raised and raised-high, and override any library default (such as disabled opacity) that would drop below it.",
+      "Do reveal row actions on hover and focus-within, and keep them visible when the device has no hover.",
+      "Do make the whole cue row the GO target, and keep GO reachable above any drawer or overlay."
+    ],
+    "donts": [
+      "Don't put cover art in cue rows.",
+      "Don't use eyebrows or kickers above headings.",
+      "Don't use gradient text.",
+      "Don't use colored left borders or side stripes to mark state; state lives in the lamp, the number and the row wash.",
+      "Don't use the display font (Archivo) in labels, buttons, data or status text.",
+      "Don't put shadows on anything except menus, autocomplete listboxes and dialogs.",
+      "Don't add glow to lamps or use a lamp color decoratively.",
+      "Don't use the running-light blue as a fill or a state color.",
+      "Don't bring back the old stock-Material recipe: lavender accent, 16px corners on everything, elevation-shadowed cards, gradients over cover art."
+    ]
+  }
+}

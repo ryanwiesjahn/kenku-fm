@@ -17,7 +17,8 @@ import { Playlists } from "../features/playlists/Playlists";
 import { Playlist } from "../features/playlists/Playlist";
 
 import "../../renderer/app/App.css";
-import { Home } from "../features/home/Home";
+import { Session } from "../features/session/Session";
+import { CueProvider } from "../features/session/CueProvider";
 import { Soundboards } from "../features/soundboards/Soundboards";
 import { Soundboard } from "../features/soundboards/Soundboard";
 import { useSoundboardPlayback } from "../features/soundboards/useSoundboardPlayback";
@@ -33,7 +34,7 @@ const WallPaper = styled("div")({
   top: 0,
   left: 0,
   overflow: "hidden",
-  background: "#1e2231",
+  background: "#0E1420",
   zIndex: -1,
 });
 
@@ -67,13 +68,13 @@ function AppContent({ onError }: { onError: (message: string) => void }) {
   const controls = usePlayerControls(playlist);
 
   return (
-    <>
+    <CueProvider onPlayTrack={playlist.play} onError={onError}>
       <WallPaper />
       <Routes>
         <Route
           path="/"
           element={
-            <Home onPlayTrack={playlist.play} onPlaySound={soundboard.play} />
+            <Session onPlaySound={soundboard.play} onStopSound={soundboard.stop} />
           }
         />
         <Route
@@ -107,6 +108,6 @@ function AppContent({ onError }: { onError: (message: string) => void }) {
       <PlaylistTransitionSync />
       <SoundboardRemote onPlay={soundboard.play} onStop={soundboard.stop} />
       <SoundboardPlaybackSync onSync={soundboard.sync} />
-    </>
+    </CueProvider>
   );
 }

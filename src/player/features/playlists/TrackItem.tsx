@@ -94,8 +94,8 @@ export function TrackItem({ track, playlist, onPlay }: TrackItemProps) {
           width: "100%",
           m: 0.5,
           backgroundColor: incoming
-            ? "rgba(187, 153, 255, 0.14)"
-            : "rgba(34, 38, 57, 0.8)",
+            ? "rgba(61, 190, 122, 0.14)"
+            : "rgba(20, 28, 43, 0.8)",
           ...(incoming && incomingRingSx),
         }}
       >

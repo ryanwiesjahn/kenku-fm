@@ -250,7 +250,7 @@ export function SpotifyPlaylistPage() {
                     ? controls.playPause()
                     : handlePlay()
               }
-              sx={{ borderRadius: 6, px: 3, color: "#1e2231" }}
+              sx={{ borderRadius: 6, px: 3, color: "#0E1420" }}
             >
               {startingWith === "play"
                 ? "Starting…"
@@ -279,7 +279,7 @@ export function SpotifyPlaylistPage() {
                     borderRadius: 6,
                     px: 3,
                     ...(startingWith === "shuffle" && {
-                      bgcolor: "rgba(187, 153, 255, 0.12)",
+                      bgcolor: "rgba(61, 190, 122, 0.12)",
                     }),
                   }}
                 >
@@ -451,7 +451,7 @@ const TrackRow = memo(function TrackRow({
         py: 0.75,
         ...(incoming && {
           ...incomingRingSx,
-          bgcolor: "rgba(187, 153, 255, 0.1)",
+          bgcolor: "rgba(61, 190, 122, 0.1)",
         }),
         // Long playlists stay fast as offscreen rows skip rendering
         contentVisibility: "auto",

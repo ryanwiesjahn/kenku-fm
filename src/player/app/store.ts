@@ -3,6 +3,8 @@ import playlistsReducer from "../features/playlists/playlistsSlice";
 import soundboardsReducer from "../features/soundboards/soundboardsSlice";
 import playlsitPlaybackReducer from "../features/playlists/playlistPlaybackSlice";
 import soundboardPlaybackReducer from "../features/soundboards/soundboardPlaybackSlice";
+import sessionsReducer from "../features/session/sessionsSlice";
+import cueingReducer from "../features/session/cueingSlice";
 
 import {
   persistStore,
@@ -31,13 +33,17 @@ const rootReducer = combineReducers({
     playlsitPlaybackReducer
   ),
   soundboardPlayback: soundboardPlaybackReducer,
+  sessions: sessionsReducer,
+  cueing: cueingReducer,
 });
 
 const persistConfig = {
   key: "player",
   version: 1,
   storage,
-  whitelist: ["playlists", "soundboards"],
+  // Setlists are new: stored state without them rehydrates with the empty
+  // initial state, so existing libraries load untouched
+  whitelist: ["playlists", "soundboards", "sessions"],
 };
 
 const persistedReducer = persistReducer(persistConfig, rootReducer);

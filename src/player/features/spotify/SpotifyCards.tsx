@@ -69,13 +69,13 @@ function CardShell({
       sx={{
         position: "relative",
         containerType: "inline-size",
-        bgcolor: highlighted || incoming ? "rgba(187, 153, 255, 0.12)" : base,
+        bgcolor: highlighted || incoming ? "rgba(61, 190, 122, 0.12)" : base,
         boxShadow: raised ? "none" : undefined,
         ...(incoming && incomingRingSx),
         transition: `background-color 200ms ${EASE_OUT}, transform 200ms ${EASE_OUT}`,
         "&:hover": {
           bgcolor: highlighted
-            ? "rgba(187, 153, 255, 0.16)"
+            ? "rgba(61, 190, 122, 0.16)"
             : "rgba(255, 255, 255, 0.08)",
         },
         // Reveal the buttons while the card is hovered or focused
@@ -132,10 +132,10 @@ function CardShell({
               right: 20,
               top: 20,
               opacity: menu ? 1 : 0,
-              bgcolor: "rgba(30, 34, 49, 0.85)",
+              bgcolor: "rgba(14, 20, 32, 0.85)",
               boxShadow: "0 2px 8px rgba(0, 0, 0, 0.35)",
               transition: `opacity 200ms ${EASE_OUT}`,
-              "&:hover": { bgcolor: "rgba(30, 34, 49, 0.95)" },
+              "&:hover": { bgcolor: "rgba(14, 20, 32, 0.95)" },
               // Touch screens have no hover, so keep it showing
               "@media (hover: none)": { opacity: 1 },
             }}
@@ -264,12 +264,12 @@ export function SpotifyPlaylistCard({
                   width: 48,
                   height: 48,
                   bgcolor: "primary.main",
-                  color: "#1e2231",
+                  color: "#0E1420",
                   boxShadow: "0 4px 12px rgba(0, 0, 0, 0.4)",
                   "&:hover": { bgcolor: "#cbb2ff", transform: "scale(1.04)" },
                   "&.Mui-disabled": {
-                    bgcolor: "rgba(187, 153, 255, 0.4)",
-                    color: "#1e2231",
+                    bgcolor: "rgba(61, 190, 122, 0.4)",
+                    color: "#0E1420",
                   },
                   transition: `transform 150ms ${EASE_OUT}, background-color 150ms`,
                 }}
@@ -340,7 +340,7 @@ export function FolderCover({ folder }: { folder: LibraryFolder }) {
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          bgcolor: "rgba(30, 34, 49, 0.85)",
+          bgcolor: "rgba(14, 20, 32, 0.85)",
           boxShadow: "0 2px 8px rgba(0, 0, 0, 0.35)",
         }}
       >

@@ -1,11 +1,12 @@
 import React, { useEffect, useRef } from "react";
 
-import Paper from "@mui/material/Paper";
+import Box from "@mui/material/Box";
 import LinearProgress from "@mui/material/LinearProgress";
 
 import { SoundboardPlayer } from "./SoundboardPlayer";
 import { PlaylistPlayer } from "./PlaylistPlayer";
 import { PlayerControls, useNowPlaying } from "./playerControls";
+import { ink, lamp } from "../../../renderer/app/tokens";
 
 type PlayerProps = {
   controls: PlayerControls;
@@ -40,10 +41,8 @@ export function Player({ controls, onSoundboardStop }: PlayerProps) {
   useBarHeightVariable(barRef);
 
   return (
-    <Paper
+    <Box
       ref={barRef}
-      square
-      elevation={8}
       sx={{
         position: "fixed",
         left: 0,
@@ -52,9 +51,10 @@ export function Player({ controls, onSoundboardStop }: PlayerProps) {
         zIndex: (theme) => theme.zIndex.appBar,
         display: "flex",
         flexDirection: "column",
-        px: 2,
-        py: 1,
-        borderTop: "1px solid rgba(255, 255, 255, 0.08)",
+        px: { xs: 2, md: 3.5 },
+        py: 1.5,
+        bgcolor: ink.panel,
+        borderTop: `1px solid ${ink.rule}`,
       }}
     >
       {incoming && (
@@ -67,7 +67,8 @@ export function Player({ controls, onSoundboardStop }: PlayerProps) {
             left: 0,
             right: 0,
             height: 2,
-            bgcolor: "rgba(187, 153, 255, 0.15)",
+            bgcolor: lamp.goWash,
+            "& .MuiLinearProgress-bar": { bgcolor: lamp.go },
             "@media (prefers-reduced-motion: reduce)": {
               "& .MuiLinearProgress-bar1Indeterminate": {
                 animation: "none",
@@ -81,6 +82,6 @@ export function Player({ controls, onSoundboardStop }: PlayerProps) {
       )}
       <SoundboardPlayer onSoundboardStop={onSoundboardStop} />
       <PlaylistPlayer controls={controls} />
-    </Paper>
+    </Box>
   );
 }

@@ -96,7 +96,7 @@ function Step({
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          bgcolor: "rgba(187, 153, 255, 0.16)",
+          bgcolor: "rgba(61, 190, 122, 0.16)",
           color: "primary.main",
           fontWeight: 600,
           fontSize: "0.875rem",
@@ -180,7 +180,7 @@ function SpotifyLogin({ onError }: { onError: (message: string) => void }) {
                 type="submit"
                 variant="contained"
                 disabled={!clientId.trim() || loading}
-                sx={{ flexShrink: 0, color: "#1e2231" }}
+                sx={{ flexShrink: 0, color: "#0E1420" }}
               >
                 {loading ? "Waiting for Spotify…" : "Log in"}
               </Button>

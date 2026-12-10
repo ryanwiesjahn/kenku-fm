@@ -145,7 +145,7 @@ export function SoundItem({ id, soundboard, onPlay, onStop }: SoundItemProps) {
         sx={{
           display: "flex",
           flexDirection: "column",
-          backgroundColor: "rgba(34, 38, 57, 0.8)",
+          backgroundColor: "rgba(20, 28, 43, 0.8)",
           position: "relative",
         }}
       >
