@@ -28,6 +28,7 @@ import { Soundboard, Sound, moveSound } from "./soundboardsSlice";
 
 import { useHideScrollbar } from "../../../renderer/common/useHideScrollbar";
 import Stack from "@mui/material/Stack";
+import { PLAYER_BAR_SPACE } from "../player/playerBarSpace";
 
 type SoundboardSoundsProps = {
   soundboard: Soundboard;
@@ -96,7 +97,7 @@ export function SoundboardSounds({
         sx={{
           width: "100%",
           margin: "0 auto",
-          marginBottom: "240px",
+          marginBottom: PLAYER_BAR_SPACE,
         }}
         container
         spacing={2}

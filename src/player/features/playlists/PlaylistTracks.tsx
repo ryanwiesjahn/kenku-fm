@@ -28,6 +28,7 @@ import { Playlist, Track, moveTrack } from "./playlistsSlice";
 import { moveQueueIfNeeded } from "./playlistPlaybackSlice";
 
 import { useHideScrollbar } from "../../../renderer/common/useHideScrollbar";
+import { PLAYER_BAR_SPACE } from "../player/playerBarSpace";
 
 type PlaylistTracksProps = {
   items: Track[];
@@ -105,7 +106,7 @@ export function PlaylistTracks({
           minWidth: 360,
           maxWidth: 720,
           margin: "0 auto",
-          marginBottom: "240px",
+          marginBottom: PLAYER_BAR_SPACE,
         }}
       >
         <DndContext

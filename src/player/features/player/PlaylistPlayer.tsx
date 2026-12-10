@@ -10,7 +10,6 @@ import Pause from "@mui/icons-material/PauseRounded";
 import PlayArrow from "@mui/icons-material/PlayArrowRounded";
 import VolumeDown from "@mui/icons-material/VolumeDownRounded";
 import VolumeOff from "@mui/icons-material/VolumeOffRounded";
-import VolumeUp from "@mui/icons-material/VolumeUp";
 import RepeatIcon from "@mui/icons-material/RepeatRounded";
 import RepeatOne from "@mui/icons-material/RepeatOneRounded";
 import Shuffle from "@mui/icons-material/ShuffleRounded";
@@ -39,6 +38,7 @@ const minWidthForLargeContext = 650;
 const TimeSlider = styled(Slider)({
   color: "#fff",
   height: 4,
+  padding: "8px 0",
   "& .MuiSlider-thumb": {
     width: 8,
     height: 8,
@@ -49,8 +49,8 @@ const TimeSlider = styled(Slider)({
       boxShadow: "0px 0px 0px 8px rgb(255 255 255 / 16%)",
     },
     "&.Mui-active": {
-      width: 20,
-      height: 20,
+      width: 14,
+      height: 14,
     },
   },
   "& .MuiSlider-rail": {
@@ -60,12 +60,14 @@ const TimeSlider = styled(Slider)({
 
 const VolumeSlider = styled(Slider)({
   color: "#fff",
+  height: 4,
+  padding: "8px 0",
   "& .MuiSlider-track": {
     border: "none",
   },
   "& .MuiSlider-thumb": {
-    width: 24,
-    height: 24,
+    width: 12,
+    height: 12,
     backgroundColor: "#fff",
     "&:hover, &.Mui-focusVisible, &.Mui-active": {
       boxShadow: "0 4px 8px rgba(0,0,0,0.4)",
@@ -74,10 +76,12 @@ const VolumeSlider = styled(Slider)({
 });
 
 const TinyText = styled(Typography)({
-  fontSize: "0.75rem",
+  fontSize: "0.7rem",
   opacity: 0.38,
   fontWeight: 500,
   letterSpacing: 0.2,
+  minWidth: 36,
+  fontVariantNumeric: "tabular-nums",
 });
 
 type PlaylistPlayerProps = {
@@ -87,7 +91,6 @@ type PlaylistPlayerProps = {
 function Title() {
   const navigate = useNavigate();
   const nowPlaying = useNowPlaying();
-  const large = useMediaQuery(`(min-width: ${minWidthForLargeContext}px)`);
   // While switching, show what's coming rather than what's fading out
   const incoming = nowPlaying.incoming;
   const title = incoming ? incoming.title : nowPlaying.title ?? "";
@@ -98,13 +101,12 @@ function Title() {
       : "";
   const artwork = incoming ? incoming.artwork : nowPlaying.artwork;
   const showArtwork =
-    large &&
     nowPlaying.source === "spotify" &&
     (nowPlaying.hasTrack || Boolean(incoming));
 
   const cover = showArtwork && (
     <Box sx={{ position: "relative", flexShrink: 0 }}>
-      <Cover src={artwork} size={44} radius={0.75} />
+      <Cover src={artwork} size={40} radius={0.75} />
       {incoming && (
         <Box
           sx={{
@@ -117,7 +119,7 @@ function Title() {
             bgcolor: "rgba(30, 34, 49, 0.55)",
           }}
         >
-          <CircularProgress size={20} thickness={5} />
+          <CircularProgress size={18} thickness={5} />
         </Box>
       )}
     </Box>
@@ -133,12 +135,10 @@ function Title() {
         variant="body2"
         sx={{
           width: "100%",
-          textAlign: large ? undefined : "center",
           color: incoming ? "primary.main" : undefined,
           fontWeight: incoming ? 600 : undefined,
         }}
         noWrap
-        gutterBottom
       >
         {title}
       </Typography>
@@ -149,7 +149,6 @@ function Title() {
         sx={{
           display: "flex",
           alignItems: "center",
-          justifyContent: large ? "flex-start" : "center",
           gap: 0.75,
           minWidth: 0,
         }}
@@ -173,8 +172,6 @@ function Title() {
       sx={{
         display: "flex",
         alignItems: "center",
-        justifyContent: "center",
-        width: large ? "30%" : "100%",
         minWidth: 0,
       }}
     >
@@ -249,14 +246,17 @@ function Controls({ controls }: PlaylistPlayerProps) {
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
-        mt: -1,
-        flexGrow: 1,
+        gap: 1,
       }}
     >
-      <IconButton aria-label="shuffle" onClick={handleShuffle}>
-        <Shuffle color={playbackShuffle ? "primary" : undefined} />
+      <IconButton size="small" aria-label="shuffle" onClick={handleShuffle}>
+        <Shuffle
+          fontSize="small"
+          color={playbackShuffle ? "primary" : undefined}
+        />
       </IconButton>
       <IconButton
+        size="small"
         disabled={disabled}
         aria-label="previous"
         onClick={() => controls.previous()}
@@ -264,30 +264,40 @@ function Controls({ controls }: PlaylistPlayerProps) {
         <Previous />
       </IconButton>
       <IconButton
+        size="small"
         aria-label={playing ? "pause" : "play"}
         onClick={handlePlay}
         disabled={disabled}
+        sx={{
+          bgcolor: "#fff",
+          color: "rgb(30, 34, 49)",
+          "&:hover": { bgcolor: "rgba(255, 255, 255, 0.85)" },
+          "&.Mui-disabled": {
+            bgcolor: "rgba(255, 255, 255, 0.12)",
+          },
+        }}
       >
-        {playing ? (
-          <Pause sx={{ fontSize: "3rem" }} />
-        ) : (
-          <PlayArrow sx={{ fontSize: "3rem" }} />
-        )}
+        {playing ? <Pause /> : <PlayArrow />}
       </IconButton>
       <IconButton
+        size="small"
         disabled={disabled}
         aria-label="next"
         onClick={() => controls.next()}
       >
         <Next />
       </IconButton>
-      <IconButton aria-label={`repeat ${playbackRepeat}`} onClick={handlRepeat}>
+      <IconButton
+        size="small"
+        aria-label={`repeat ${playbackRepeat}`}
+        onClick={handlRepeat}
+      >
         {playbackRepeat === "off" ? (
-          <RepeatIcon />
+          <RepeatIcon fontSize="small" />
         ) : playbackRepeat === "playlist" ? (
-          <RepeatIcon color="primary" />
+          <RepeatIcon fontSize="small" color="primary" />
         ) : (
-          <RepeatOne color="primary" />
+          <RepeatOne fontSize="small" color="primary" />
         )}
       </IconButton>
     </Box>
@@ -296,7 +306,6 @@ function Controls({ controls }: PlaylistPlayerProps) {
 
 function Volume() {
   const dispatch = useDispatch();
-  const large = useMediaQuery(`(min-width: ${minWidthForLargeContext}px)`);
 
   const muted = useSelector((state: RootState) => state.playlistPlayback.muted);
   const volume = useSelector(
@@ -319,13 +328,18 @@ function Volume() {
 
   return (
     <Stack
-      spacing={2}
       direction="row"
-      sx={{ mb: 1, px: 1, width: large ? "30%" : "100%" }}
       alignItems="center"
+      justifyContent="flex-end"
+      gap={1}
+      sx={{ minWidth: 0 }}
     >
-      <IconButton aria-label={muted ? "unmute" : "mute"} onClick={handleMute}>
-        {muted ? <VolumeOff /> : <VolumeDown />}
+      <IconButton
+        size="small"
+        aria-label={muted ? "unmute" : "mute"}
+        onClick={handleMute}
+      >
+        {muted ? <VolumeOff fontSize="small" /> : <VolumeDown fontSize="small" />}
       </IconButton>
       <VolumeSlider
         aria-label="Volume"
@@ -334,12 +348,8 @@ function Volume() {
         min={0}
         max={1}
         onChange={handleVolumeChange}
+        sx={{ width: 112, flexShrink: 1, mr: 1 }}
       />
-      {!large && (
-        <Box px={2} height="24px">
-          <VolumeUp sx={{ color: "rgba(255,255,255,0.4)" }} />
-        </Box>
-      )}
     </Stack>
   );
 }
@@ -370,7 +380,8 @@ function Time({ controls }: PlaylistPlayerProps) {
   );
 
   return (
-    <Box>
+    <Stack direction="row" alignItems="center" gap={1.5}>
+      <TinyText sx={{ textAlign: "right" }}>{formatDuration(time)}</TinyText>
       <TimeSlider
         aria-label="time-indicator"
         size="small"
@@ -382,43 +393,53 @@ function Time({ controls }: PlaylistPlayerProps) {
         onChange={(_, value) => setTimeOverride(value as number)}
         onChangeCommitted={handleTimeChange}
       />
-      <Box
-        sx={{
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          mt: -2,
-        }}
-      >
-        <TinyText>{formatDuration(time)}</TinyText>
-        <TinyText>-{formatDuration(duration - time)}</TinyText>
-      </Box>
-    </Box>
+      <TinyText>-{formatDuration(duration - time)}</TinyText>
+    </Stack>
   );
 }
 
 export function PlaylistPlayer({ controls }: PlaylistPlayerProps) {
   const large = useMediaQuery(`(min-width: ${minWidthForLargeContext}px)`);
 
+  const center = (
+    <Stack sx={{ minWidth: 0 }}>
+      <Controls controls={controls} />
+      <Time controls={controls} />
+    </Stack>
+  );
+
   if (large) {
+    // Song on the left, controls and progress centered, volume on the right
     return (
-      <>
-        <Stack direction="row">
-          <Title />
-          <Controls controls={controls} />
-          <Volume />
-        </Stack>
-        <Time controls={controls} />
-      </>
+      <Box
+        sx={{
+          display: "grid",
+          gridTemplateColumns: "minmax(0, 1fr) min(560px, 46%) minmax(0, 1fr)",
+          alignItems: "center",
+          columnGap: 3,
+        }}
+      >
+        <Title />
+        {center}
+        <Volume />
+      </Box>
     );
   } else {
     return (
-      <>
-        <Title />
-        <Time controls={controls} />
-        <Controls controls={controls} />
-        <Volume />
-      </>
+      <Stack gap={0.5}>
+        {center}
+        <Box
+          sx={{
+            display: "grid",
+            gridTemplateColumns: "minmax(0, 1fr) auto",
+            alignItems: "center",
+            columnGap: 2,
+          }}
+        >
+          <Title />
+          <Volume />
+        </Box>
+      </Stack>
     );
   }
 }

@@ -16,9 +16,7 @@ import { SxProps, Theme } from "@mui/material/styles";
 import Typography from "@mui/material/Typography";
 
 import { useHideScrollbar } from "../../../renderer/common/useHideScrollbar";
-
-/** Room for the player bar fixed to the bottom of the window */
-export const PLAYER_BAR_SPACE = "248px";
+import { PLAYER_BAR_SPACE } from "../player/playerBarSpace";
 
 /**
  * Square artwork that fades in once loaded, with a placeholder for playlists
