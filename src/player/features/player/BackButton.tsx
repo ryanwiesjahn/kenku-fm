@@ -10,7 +10,7 @@ import { RootState } from "../../app/store";
 import { usePlay } from "../library/PlayProvider";
 import { useSpotifyLibrary } from "../spotify/SpotifyLibraryProvider";
 
-/** Back to the playlist that was on before, where it was left */
+/** Back to the playlist that was on before, started as if played again */
 export function BackButton({ showCaption }: { showCaption: boolean }) {
   const { previous, back } = usePlay();
   const library = useSpotifyLibrary();

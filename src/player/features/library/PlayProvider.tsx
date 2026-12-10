@@ -17,21 +17,16 @@ import { useSpotifyLibrary } from "../spotify/SpotifyLibraryProvider";
 import { useSpotify } from "../spotify/SpotifyProvider";
 import { isPlaySource, PlaySource, sourceKey, spotifySource } from "./source";
 
-/** Where to pick a playlist back up: the song, and for Spotify the spot in it */
-export type ResumePoint =
-  | { type: "spotify"; trackUri: string; positionMs: number }
-  | { type: "playlist"; trackId: string };
-
-export type HistoryEntry = { source: PlaySource; resume?: ResumePoint };
+export type HistoryEntry = { source: PlaySource };
 
 type PlayContextValue = {
   /** Switch to a playlist now, crossfading as the settings say */
-  play: (source: PlaySource, resume?: ResumePoint) => void;
+  play: (source: PlaySource) => void;
   /** Pause or resume whatever the player bar is showing */
   togglePlaying: () => void;
   /** What was playing before the current playlist: where Back returns to */
   previous?: HistoryEntry;
-  /** Return to the previous playlist where it was left */
+  /** Start the previous playlist again, the same as playing it */
   back: () => void;
   /** Most recent first, the current playlist included */
   recent: PlaySource[];
@@ -142,9 +137,9 @@ export function PlayProvider({
   const library = useSpotifyLibrary();
 
   const play = useCallback(
-    (source: PlaySource, resume?: ResumePoint) => {
+    (source: PlaySource) => {
       const state = store.getState();
-      const shuffle = state.playlistPlayback.shuffle;
+      const shuffled = state.playlistPlayback.shuffle;
       if (source.type === "spotify") {
         if (!spotify.deviceId) {
           onError("Spotify isn't connected yet. Open Spotify to sign in.");
@@ -152,24 +147,17 @@ export function PlayProvider({
         }
         const playlist = library.playlistsById[source.playlistId];
         const total = playlist ? playlistTrackCount(playlist) : undefined;
-        const resumeAt = resume?.type === "spotify" ? resume : undefined;
         spotify.play({
           contextUri: source.uri,
           name: playlist?.name ?? source.name,
           playlistId: source.playlistId,
-          offset: resumeAt
-            ? { uri: resumeAt.trackUri }
-            : shuffle && total
+          offset:
+            shuffled && total
               ? { position: Math.floor(Math.random() * total) }
               : undefined,
-          positionMs: resumeAt?.positionMs,
           preview: {
             title: playlist?.name ?? source.name,
-            subtitle: resumeAt
-              ? "Picking up where it left off"
-              : shuffle
-                ? "Shuffled"
-                : "Playlist",
+            subtitle: shuffled ? "Shuffled" : "Playlist",
             artwork: playlist ? playlistImage(playlist, true) : source.image,
           },
         });
@@ -184,13 +172,8 @@ export function PlayProvider({
           onError(`“${playlist.title}” has no tracks yet.`);
           return;
         }
-        const resumeTrack =
-          resume?.type === "playlist" && tracks.includes(resume.trackId)
-            ? resume.trackId
-            : undefined;
         const trackId =
-          resumeTrack ??
-          tracks[shuffle ? Math.floor(Math.random() * tracks.length) : 0];
+          tracks[shuffled ? Math.floor(Math.random() * tracks.length) : 0];
         const track = state.playlists.tracks[trackId];
         if (!track) return;
         dispatch(startQueue({ tracks, trackId, playlistId: playlist.id }));
@@ -225,52 +208,13 @@ export function PlayProvider({
   const [previous, setPrevious] = useState<HistoryEntry>();
   const [recent, setRecent] = useState<PlaySource[]>(loadRecent);
 
-  /** The latest spot in what's playing, for Back to return to */
-  const snapshot = useRef<HistoryEntry>();
   const lastSource = useRef<PlaySource>();
-
-  const takeSnapshot = useCallback(() => {
-    if (current.incoming || !current.source) return;
-    const state = store.getState();
-    let resume: ResumePoint | undefined;
-    if (current.source.type === "spotify") {
-      const track = spotify.playback?.track_window.current_track;
-      if (track?.uri) {
-        resume = {
-          type: "spotify",
-          trackUri: track.uri,
-          positionMs: spotify.getPosition(),
-        };
-      }
-    } else {
-      const trackId = state.playlistPlayback.track?.id;
-      if (trackId) resume = { type: "playlist", trackId };
-    }
-    snapshot.current = { source: current.source, resume };
-  }, [
-    current.incoming,
-    current.source,
-    spotify.playback,
-    spotify.getPosition,
-    store,
-  ]);
-
-  useEffect(() => {
-    takeSnapshot();
-    const id = setInterval(takeSnapshot, 1000);
-    return () => clearInterval(id);
-  }, [takeSnapshot]);
 
   useEffect(() => {
     if (!current.source || !currentKey) return;
     const before = lastSource.current;
     if (before && sourceKey(before) !== currentKey) {
-      const saved = snapshot.current;
-      setPrevious(
-        saved && sourceKey(saved.source) === sourceKey(before)
-          ? saved
-          : { source: before },
-      );
+      setPrevious({ source: before });
     }
     lastSource.current = current.source;
     const source = current.source;
@@ -291,7 +235,7 @@ export function PlayProvider({
   }, []);
 
   const back = useCallback(() => {
-    if (previous) play(previous.source, previous.resume);
+    if (previous) play(previous.source);
   }, [previous, play]);
 
   // Space pauses and resumes, B goes back
