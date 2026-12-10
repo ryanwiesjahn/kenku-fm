@@ -20,6 +20,7 @@ import InputLabel from "@mui/material/InputLabel";
 import Select, { SelectChangeEvent } from "@mui/material/Select";
 import MenuItem from "@mui/material/MenuItem";
 import FormHelperText from "@mui/material/FormHelperText";
+import Slider from "@mui/material/Slider";
 
 import { RootState } from "../../app/store";
 import { useSelector, useDispatch } from "react-redux";
@@ -35,6 +36,11 @@ import {
   setURLBarEnabled,
   setStreamingMode,
   StreamingMode,
+  setFadeDuration,
+  setCrossfade,
+  setFadeOnManualChange,
+  setFadeOnNaturalChange,
+  setFadeOnPause,
 } from "./settingsSlice";
 import { showWindowControls } from "../../common/showWindowControls";
 
@@ -255,6 +261,121 @@ export function Settings({ open, onClose }: SettingsProps) {
     </FormControl>
   );
 
+  useEffect(() => {
+    window.kenku.playerSetTransition({
+      fadeDuration: settings.fadeDuration,
+      crossfade: settings.crossfade,
+      fadeOnManualChange: settings.fadeOnManualChange,
+      fadeOnNaturalChange: settings.fadeOnNaturalChange,
+      fadeOnPause: settings.fadeOnPause,
+    });
+  }, [
+    settings.fadeDuration,
+    settings.crossfade,
+    settings.fadeOnManualChange,
+    settings.fadeOnNaturalChange,
+    settings.fadeOnPause,
+  ]);
+
+  const fadeToggles: {
+    label: string;
+    checked: boolean;
+    onChange: (checked: boolean) => void;
+  }[] = [
+    {
+      label: "Fade on Track Select",
+      checked: settings.fadeOnManualChange,
+      onChange: (checked) => dispatch(setFadeOnManualChange(checked)),
+    },
+    {
+      label: "Fade on Track End",
+      checked: settings.fadeOnNaturalChange,
+      onChange: (checked) => dispatch(setFadeOnNaturalChange(checked)),
+    },
+    {
+      label: "Fade on Pause",
+      checked: settings.fadeOnPause,
+      onChange: (checked) => dispatch(setFadeOnPause(checked)),
+    },
+  ];
+  const fadeEnabled = settings.fadeDuration > 0;
+  const trackFadeEnabled =
+    fadeEnabled &&
+    (settings.fadeOnManualChange || settings.fadeOnNaturalChange);
+
+  const playbackSettings = (
+    <Stack spacing={1} sx={{ mb: 2 }}>
+      <Stack>
+        <Stack direction="row" justifyContent="space-between">
+          <Typography variant="caption" id="fade-duration-label">
+            Track Fade
+          </Typography>
+          <Typography variant="caption" color="text.secondary">
+            {settings.fadeDuration === 0 ? "Off" : `${settings.fadeDuration}s`}
+          </Typography>
+        </Stack>
+        <Slider
+          size="small"
+          aria-labelledby="fade-duration-label"
+          value={settings.fadeDuration}
+          min={0}
+          max={10}
+          step={0.5}
+          onChange={(_, value) => dispatch(setFadeDuration(value as number))}
+        />
+      </Stack>
+      <Stack>
+        <Stack direction="row" justifyContent="space-between">
+          <Typography
+            variant="caption"
+            id="crossfade-label"
+            sx={{ opacity: trackFadeEnabled ? undefined : 0.5 }}
+          >
+            Crossfade
+          </Typography>
+          <Typography variant="caption" color="text.secondary">
+            {settings.crossfade}%
+          </Typography>
+        </Stack>
+        <Slider
+          size="small"
+          aria-labelledby="crossfade-label"
+          value={settings.crossfade}
+          min={0}
+          max={100}
+          step={5}
+          disabled={!trackFadeEnabled}
+          onChange={(_, value) => dispatch(setCrossfade(value as number))}
+        />
+        <FormHelperText>
+          How much the old track's fade out overlaps the new track's fade in
+        </FormHelperText>
+      </Stack>
+      {fadeToggles.map((toggle) => (
+        <FormGroup key={toggle.label}>
+          <FormControlLabel
+            control={
+              <Switch
+                checked={toggle.checked}
+                onChange={(event) => toggle.onChange(event.target.checked)}
+              />
+            }
+            disabled={!fadeEnabled}
+            sx={{ marginLeft: "-8px" }}
+            label={
+              <Typography
+                variant="caption"
+                sx={{ opacity: fadeEnabled ? undefined : 0.5 }}
+              >
+                {toggle.label}
+              </Typography>
+            }
+          />
+        </FormGroup>
+      ))}
+    </Stack>
+  );
+
   function handleShowControlsToggle() {
     dispatch(setURLBarEnabled(!settings.urlBarEnabled));
   }
@@ -366,6 +487,9 @@ export function Settings({ open, onClose }: SettingsProps) {
         <Divider sx={{ mb: 2 }} />
         <DialogContentText>Streaming</DialogContentText>
         {streamingSettings}
+        <Divider sx={{ mb: 2 }} />
+        <DialogContentText>Playback</DialogContentText>
+        {playbackSettings}
         <Divider sx={{ mb: 2 }} />
         <DialogContentText>Other</DialogContentText>
         {otherSettings}

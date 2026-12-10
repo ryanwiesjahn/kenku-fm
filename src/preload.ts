@@ -1,3 +1,4 @@
+import type { PlaylistTransition } from "./types/player";
 import { contextBridge, ipcRenderer } from "electron";
 
 import { BrowserViewManagerPreload } from "./preload/managers/BrowserViewManagerPreload";
@@ -142,6 +143,9 @@ const api = {
   },
   playerStopRemote: () => {
     ipcRenderer.send("PLAYER_STOP_REMOTE");
+  },
+  playerSetTransition: (transition: PlaylistTransition) => {
+    ipcRenderer.send("PLAYER_SET_TRANSITION", transition);
   },
   setLoopback: (loopback: boolean) => {
     ipcRenderer.send("AUDIO_CAPTURE_SET_LOOPBACK", loopback);

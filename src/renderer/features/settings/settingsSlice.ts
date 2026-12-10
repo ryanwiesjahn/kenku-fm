@@ -1,5 +1,7 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 
+import { defaultPlaylistTransition } from "../../../types/player";
+
 export type ConnectionStatus = "disconnected" | "connecting" | "ready";
 export type StreamingMode = "lowLatency" | "performance";
 
@@ -13,6 +15,13 @@ export interface SettingsState {
   multipleInputsEnabled: boolean;
   multipleOutputsEnabled: boolean;
   streamingMode: StreamingMode;
+  /** Seconds to fade between playlist tracks */
+  fadeDuration: number;
+  /** Percent of the fade out and fade in that overlap */
+  crossfade: number;
+  fadeOnManualChange: boolean;
+  fadeOnNaturalChange: boolean;
+  fadeOnPause: boolean;
 }
 
 const initialState: SettingsState = {
@@ -25,6 +34,11 @@ const initialState: SettingsState = {
   multipleInputsEnabled: false,
   multipleOutputsEnabled: false,
   streamingMode: "performance",
+  fadeDuration: defaultPlaylistTransition.fadeDuration,
+  crossfade: defaultPlaylistTransition.crossfade,
+  fadeOnManualChange: defaultPlaylistTransition.fadeOnManualChange,
+  fadeOnNaturalChange: defaultPlaylistTransition.fadeOnNaturalChange,
+  fadeOnPause: defaultPlaylistTransition.fadeOnPause,
 };
 
 export const connectionSlice = createSlice({
@@ -58,6 +72,21 @@ export const connectionSlice = createSlice({
     setStreamingMode: (state, action: PayloadAction<StreamingMode>) => {
       state.streamingMode = action.payload;
     },
+    setFadeDuration: (state, action: PayloadAction<number>) => {
+      state.fadeDuration = action.payload;
+    },
+    setCrossfade: (state, action: PayloadAction<number>) => {
+      state.crossfade = action.payload;
+    },
+    setFadeOnManualChange: (state, action: PayloadAction<boolean>) => {
+      state.fadeOnManualChange = action.payload;
+    },
+    setFadeOnNaturalChange: (state, action: PayloadAction<boolean>) => {
+      state.fadeOnNaturalChange = action.payload;
+    },
+    setFadeOnPause: (state, action: PayloadAction<boolean>) => {
+      state.fadeOnPause = action.payload;
+    },
   },
 });
 
@@ -71,6 +100,11 @@ export const {
   setMultipleInputsEnabled,
   setMultipleOutputsEnabled,
   setStreamingMode,
+  setFadeDuration,
+  setCrossfade,
+  setFadeOnManualChange,
+  setFadeOnNaturalChange,
+  setFadeOnPause,
 } = connectionSlice.actions;
 
 export default connectionSlice.reducer;

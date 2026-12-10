@@ -1,5 +1,7 @@
-import { BrowserWindow, ipcMain, shell, WebContentsView } from "electron";
+import { app, BrowserWindow, ipcMain, shell, WebContentsView } from "electron";
 import { getUserAgent } from "../userAgent";
+
+declare const PLAYER_WINDOW_PRELOAD_WEBPACK_ENTRY: string;
 
 /**
  * Manager to help create and manager browser views
@@ -173,9 +175,15 @@ export class BrowserViewManagerMain {
     height: number,
     preload?: string
   ): number {
+    // In development the player is served from the webpack dev server over
+    // http, which Chromium blocks from loading file:// audio. Packaged builds
+    // serve the player over file:// so this is only needed in development.
+    const isDevPlayer =
+      !app.isPackaged && preload === PLAYER_WINDOW_PRELOAD_WEBPACK_ENTRY;
     const view = new WebContentsView({
       webPreferences: {
         preload,
+        ...(isDevPlayer ? { webSecurity: false } : {}),
       },
     });
     this.window.contentView.addChildView(view);

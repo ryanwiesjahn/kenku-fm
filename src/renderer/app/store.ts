@@ -20,6 +20,8 @@ import {
 } from "redux-persist";
 import storage from "redux-persist/lib/storage";
 
+import { defaultPlaylistTransition } from "../../types/player";
+
 const rootReducer = combineReducers({
   connection: connectionReducer,
   output: outputReducer,
@@ -56,11 +58,34 @@ const migrations: any = {
       },
     };
   },
+  // Add playlist transition settings
+  5: (state: RootState): RootState => {
+    return {
+      ...state,
+      settings: {
+        ...state.settings,
+        fadeDuration: defaultPlaylistTransition.fadeDuration,
+        crossfade: defaultPlaylistTransition.crossfade,
+      },
+    };
+  },
+  // Add per situation fade toggles
+  6: (state: RootState): RootState => {
+    return {
+      ...state,
+      settings: {
+        ...state.settings,
+        fadeOnManualChange: defaultPlaylistTransition.fadeOnManualChange,
+        fadeOnNaturalChange: defaultPlaylistTransition.fadeOnNaturalChange,
+        fadeOnPause: defaultPlaylistTransition.fadeOnPause,
+      },
+    };
+  },
 };
 
 const persistConfig = {
   key: "root",
-  version: 4,
+  version: 6,
   storage,
   whitelist: ["bookmarks", "settings"],
   migrate: createMigrate(migrations, { debug: false }),

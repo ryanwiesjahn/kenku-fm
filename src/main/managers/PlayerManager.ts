@@ -1,6 +1,10 @@
 import { ipcMain, BrowserWindow, webContents } from "electron";
 import Fastify, { FastifyInstance } from "fastify";
 import { registerRemote } from "../remote";
+import {
+  defaultPlaylistTransition,
+  PlaylistTransition,
+} from "../../types/player";
 
 declare const PLAYER_WINDOW_WEBPACK_ENTRY: string;
 declare const PLAYER_WINDOW_PRELOAD_WEBPACK_ENTRY: string;
@@ -10,6 +14,9 @@ export class PlayerManager {
   fastify: FastifyInstance | null = null;
   address = "127.0.0.1";
   port = "3333";
+  // Kept in the main process so a player view that loads after the settings
+  // were sent can still read them
+  transition: PlaylistTransition = defaultPlaylistTransition;
 
   constructor() {
     ipcMain.on("PLAYER_GET_URL", this._handleGetURL);
@@ -17,6 +24,8 @@ export class PlayerManager {
     ipcMain.on("PLAYER_REGISTER_VIEW", this._handleRegisterView);
     ipcMain.on("PLAYER_START_REMOTE", this._handleStartRemote);
     ipcMain.on("PLAYER_STOP_REMOTE", this._handleStopRemote);
+    ipcMain.on("PLAYER_SET_TRANSITION", this._handleSetTransition);
+    ipcMain.on("PLAYER_GET_TRANSITION", this._handleGetTransition);
   }
 
   destroy() {
@@ -25,6 +34,8 @@ export class PlayerManager {
     ipcMain.off("PLAYER_REGISTER_VIEW", this._handleRegisterView);
     ipcMain.off("PLAYER_START_REMOTE", this._handleStartRemote);
     ipcMain.off("PLAYER_STOP_REMOTE", this._handleStopRemote);
+    ipcMain.off("PLAYER_SET_TRANSITION", this._handleSetTransition);
+    ipcMain.off("PLAYER_GET_TRANSITION", this._handleGetTransition);
     this.stopRemote();
   }
 
@@ -89,6 +100,18 @@ export class PlayerManager {
 
   _handleGetPreloadURL = (event: Electron.IpcMainEvent) => {
     event.returnValue = PLAYER_WINDOW_PRELOAD_WEBPACK_ENTRY;
+  };
+
+  _handleSetTransition = (
+    _: Electron.IpcMainEvent,
+    transition: PlaylistTransition,
+  ) => {
+    this.transition = transition;
+    this.getView()?.send("PLAYER_TRANSITION", transition);
+  };
+
+  _handleGetTransition = (event: Electron.IpcMainEvent) => {
+    event.returnValue = this.transition;
   };
 
   _handleRegisterView = (_: Electron.IpcMainEvent, viewId: number) => {

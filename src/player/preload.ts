@@ -2,6 +2,7 @@ import { contextBridge, ipcRenderer, webUtils } from "electron";
 import {
   PlaylistPlaybackReply,
   PlaylistsReply,
+  PlaylistTransition,
   SoundboardPlaybackReply,
   SoundboardsReply,
 } from "../types/player";
@@ -22,7 +23,8 @@ type Channel =
   | "PLAYER_REMOTE_SOUNDBOARD_GET_ALL_REQUEST"
   | "PLAYER_REMOTE_SOUNDBOARD_PLAY"
   | "PLAYER_REMOTE_SOUNDBOARD_STOP"
-  | "PLAYER_REMOTE_SOUNDBOARD_PLAYBACK_REQUEST";
+  | "PLAYER_REMOTE_SOUNDBOARD_PLAYBACK_REQUEST"
+  | "PLAYER_TRANSITION";
 
 const validChannels: Channel[] = [
   "PLAYER_REMOTE_PLAYLIST_GET_ALL_REQUEST",
@@ -41,6 +43,7 @@ const validChannels: Channel[] = [
   "PLAYER_REMOTE_SOUNDBOARD_PLAY",
   "PLAYER_REMOTE_SOUNDBOARD_STOP",
   "PLAYER_REMOTE_SOUNDBOARD_PLAYBACK_REQUEST",
+  "PLAYER_TRANSITION",
 ];
 
 const api = {
@@ -67,9 +70,12 @@ const api = {
   soundboardGetAllReply: (soundboards: SoundboardsReply) => {
     ipcRenderer.send("PLAYER_REMOTE_SOUNDBOARD_GET_ALL_REPLY", soundboards);
   },
+  getTransition: (): PlaylistTransition => {
+    return ipcRenderer.sendSync("PLAYER_GET_TRANSITION");
+  },
   getPathForFile: (file: File) => {
     return webUtils.getPathForFile(file);
-  } 
+  },
 };
 
 declare global {
