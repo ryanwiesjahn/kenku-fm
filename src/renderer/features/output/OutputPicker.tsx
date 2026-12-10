@@ -14,7 +14,7 @@ import MenuItem from "@mui/material/MenuItem";
 import { keyframes } from "@mui/material/styles";
 
 import { RootState } from "../../app/store";
-import { easeOut, ink, lamp, runningLight } from "../../app/tokens";
+import { bottomBarHeight, easeOut, ink, lamp, runningLight } from "../../app/tokens";
 import { ConnectionStatus } from "../connection/connectionSlice";
 import { addOutput, removeOutput, setGuilds, setOutput } from "./outputSlice";
 
@@ -193,7 +193,16 @@ export function OutputPicker({
   }
 
   return (
-    <Box sx={{ p: 1, borderTop: `1px solid ${ink.rule}` }}>
+    <Box
+      sx={{
+        display: "flex",
+        alignItems: "center",
+        boxSizing: "border-box",
+        height: bottomBarHeight,
+        px: 1,
+        borderTop: `1px solid ${ink.rule}`,
+      }}
+    >
       <ButtonBase
         ref={anchorRef}
         onClick={() => setOpen(true)}
@@ -206,7 +215,7 @@ export function OutputPicker({
           gridTemplateColumns: "auto minmax(0, 1fr) auto auto",
           alignItems: "center",
           columnGap: 1.25,
-          height: 52,
+          height: 56,
           pl: 1.25,
           pr: 1,
           border: `1px solid ${ink.ruleStrong}`,

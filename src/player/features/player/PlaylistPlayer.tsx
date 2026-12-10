@@ -104,20 +104,18 @@ type PlaylistPlayerProps = {
   controls: PlayerControls;
 };
 
+/**
+ * What's on, playlist first: the playlist with its lamp as the headline,
+ * then the song and (for Spotify) its album. Artists are left out; at the
+ * table the playlist is what matters.
+ */
 function Title() {
   const navigate = useNavigate();
   const nowPlaying = useNowPlaying();
   // While switching, show what's coming rather than what's fading out
   const incoming = nowPlaying.incoming;
-  const title = incoming ? incoming.title : (nowPlaying.title ?? "");
-  const subtitle = incoming
-    ? ["Starting", incoming.subtitle].filter(Boolean).join(" · ")
-    : nowPlaying.hasTrack
-      ? (nowPlaying.subtitle ?? "")
-      : "";
   const artwork = incoming ? incoming.artwork : nowPlaying.artwork;
 
-  // The playlist that's on, with its lamp, so it reads the same as the library
   const current = useCurrentSource();
   const playlistName = useSelector((state: RootState) => {
     const source = current.source;
@@ -125,15 +123,21 @@ function Title() {
     if (source.type === "spotify") return source.name || undefined;
     return state.playlists.playlists.byId[source.playlistId]?.title;
   });
-  const showPlaylist =
-    !incoming && nowPlaying.hasTrack && Boolean(playlistName);
-  // A local track's subtitle is already its playlist
-  const detail = nowPlaying.source === "spotify" ? subtitle : "";
-  const showArtwork =
-    nowPlaying.source === "spotify" &&
-    (nowPlaying.hasTrack || Boolean(incoming));
 
   const empty = !incoming && !nowPlaying.hasTrack;
+  const headline = incoming
+    ? incoming.title
+    : (playlistName ?? nowPlaying.title ?? "");
+  // Without a known playlist the song is the headline, so don't repeat it
+  const song = incoming
+    ? incoming.subtitle
+    : playlistName
+      ? nowPlaying.title
+      : undefined;
+  const album = incoming ? undefined : nowPlaying.album;
+  const lampState = incoming ? "incoming" : nowPlaying.playing ? "live" : "paused";
+  const showArtwork =
+    nowPlaying.source === "spotify" && (nowPlaying.hasTrack || Boolean(incoming));
 
   const cover = showArtwork && (
     <Cover
@@ -149,82 +153,58 @@ function Title() {
       Nothing playing. Click a playlist to start it.
     </Typography>
   ) : (
-    // Keyed so each new title slides in
+    // Keyed so each new headline slides in
     <Box
-      key={`${incoming ? "incoming" : "current"}-${title}`}
+      key={`${incoming ? "incoming" : "current"}-${headline}`}
       sx={{ minWidth: 0, flexGrow: 1, ...enterSx }}
     >
+      <Box sx={{ display: "flex", alignItems: "center", gap: 1, minWidth: 0 }}>
+        <Lamp state={lampState} size={8} />
+        <Typography
+          noWrap
+          sx={{
+            fontWeight: 700,
+            fontSize: "0.9375rem",
+            lineHeight: 1.3,
+            color: incoming ? lamp.start : ink.text,
+            transition: `color 150ms ${easeOut}`,
+          }}
+        >
+          {headline}
+        </Typography>
+      </Box>
       <Typography
         variant="body2"
-        sx={{
-          width: "100%",
-          fontWeight: 600,
-          color: incoming ? lamp.start : ink.text,
-          transition: `color 150ms ${easeOut}`,
-        }}
-        noWrap
-      >
-        {title}
-      </Typography>
-      <Typography
-        variant="caption"
         component="div"
         noWrap
-        sx={{ color: ink.textSecondary, minWidth: 0 }}
+        sx={{ pl: "16px", fontSize: "0.8125rem", lineHeight: 1.4, minWidth: 0 }}
       >
-        {showPlaylist ? (
-          <Box
-            component="span"
-            sx={{
-              display: "inline-flex",
-              alignItems: "center",
-              gap: 0.75,
-              maxWidth: "100%",
-            }}
-          >
-            <Lamp state={nowPlaying.playing ? "live" : "paused"} size={8} />
-            <Box
-              component="span"
-              sx={{
-                fontWeight: 600,
-                color: ink.text,
-                flexShrink: 0,
-                maxWidth: "60%",
-                overflow: "hidden",
-                textOverflow: "ellipsis",
-              }}
-            >
-              {playlistName}
-            </Box>
-            {detail && (
-              <Box
-                component="span"
-                sx={{ overflow: "hidden", textOverflow: "ellipsis" }}
-              >
-                · {detail}
-              </Box>
-            )}
+        {incoming && (
+          <Box component="span" sx={{ color: lamp.start, fontWeight: 500 }}>
+            Starting{song ? " · " : ""}
           </Box>
-        ) : (
-          subtitle
+        )}
+        {song && (
+          <Box component="span" sx={{ color: ink.textSecondary, fontWeight: 500 }}>
+            {song}
+          </Box>
+        )}
+        {album && (
+          <Box component="span" sx={{ color: ink.textMuted }}>
+            {" · "}
+            {album}
+          </Box>
         )}
       </Typography>
     </Box>
   );
 
   return (
-    <Box
-      aria-live="polite"
-      sx={{
-        display: "flex",
-        alignItems: "center",
-        minWidth: 0,
-      }}
-    >
+    <Box aria-live="polite" sx={{ display: "flex", alignItems: "center", minWidth: 0 }}>
       {nowPlaying.link && !incoming ? (
         <ButtonBase
           onClick={() => navigate(nowPlaying.link)}
-          aria-label={`${title}, open the playlist that's playing`}
+          aria-label={`${headline}${song ? `, ${song}` : ""}. Open the playlist`}
           sx={{
             display: "flex",
             alignItems: "center",
@@ -237,18 +217,14 @@ function Title() {
             m: -0.5,
             transition: `background-color 150ms ${easeOut}`,
             "&:hover": { bgcolor: ink.raised },
+            "&.Mui-focusVisible": { outline: `2px solid ${runningLight}` },
           }}
         >
           {cover}
           {text}
         </ButtonBase>
       ) : (
-        <Stack
-          direction="row"
-          alignItems="center"
-          gap={1.5}
-          sx={{ width: "100%", minWidth: 0 }}
-        >
+        <Stack direction="row" alignItems="center" gap={1.5} sx={{ width: "100%", minWidth: 0 }}>
           {cover}
           {text}
         </Stack>

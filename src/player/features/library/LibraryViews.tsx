@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React from "react";
 import { useNavigate } from "react-router-dom";
 
 import ArrowOutward from "@mui/icons-material/ArrowOutwardRounded";
@@ -30,6 +30,8 @@ import {
   STATE_WASH_HIGH,
 } from "./Lamp";
 import { PlayState } from "./PlayProvider";
+import { MenuController, useMenu } from "../../common/useMenu";
+import { overlayFocus, revealSx, statusSx } from "../../common/page";
 
 export type ViewProps = {
   nodes: HomeNode[];
@@ -44,29 +46,8 @@ const INDENT = 22;
 /** Width of the hover actions, which the row's play target stops short of */
 const ACTIONS_WIDTH = 76;
 
-const statusSx = {
-  fontFamily: fontFamily.ui,
-  fontSize: "0.6875rem",
-  fontWeight: 700,
-  lineHeight: 1,
-  letterSpacing: "0.08em",
-  textTransform: "uppercase",
-  whiteSpace: "nowrap",
-} as const;
 
-const overlayFocus = {
-  "&.Mui-focusVisible": {
-    outline: `2px solid ${runningLight}`,
-    outlineOffset: -2,
-  },
-} as const;
 
-/** Reveal row actions on hover or focus, always on touch */
-const revealSx = {
-  "& .row-reveal": { opacity: 0, transition: `opacity 150ms ${easeOut}` },
-  "&:hover .row-reveal, &:focus-within .row-reveal": { opacity: 1 },
-  "@media (hover: none)": { "& .row-reveal": { opacity: 1 } },
-} as const;
 
 function washSx(state: PlayState) {
   const wash = STATE_WASH[state];
@@ -87,28 +68,25 @@ function Status({ state }: { state: PlayState }) {
   );
 }
 
-/** Open and Hide, for a playlist or a folder */
+/** The ⋯ button and, for playlists, the open-page arrow */
 function NodeActions({
   title,
   link,
-  hideable,
   folder,
-  onHide,
+  menu,
   showOpen = true,
 }: {
   title: string;
   link?: string;
-  hideable?: HiddenItem;
   folder?: boolean;
-  onHide: (item: HiddenItem) => void;
+  menu: MenuController;
   showOpen?: boolean;
 }) {
   const navigate = useNavigate();
-  const [anchor, setAnchor] = useState<HTMLElement | null>(null);
   const openLabel = folder ? "Open folder" : "Open playlist";
   return (
     <Box
-      className="row-reveal"
+      className={menu.open ? "row-reveal is-open" : "row-reveal"}
       sx={{ display: "flex", justifyContent: "flex-end", gap: 0.25 }}
     >
       {showOpen && link && (
@@ -122,43 +100,97 @@ function NodeActions({
           </IconButton>
         </Tooltip>
       )}
-      {(hideable || (!showOpen && link)) && (
-        <IconButton
-          size="small"
-          aria-label={`More for ${title}`}
-          aria-haspopup="menu"
-          onClick={(event) => setAnchor(event.currentTarget)}
-        >
-          <MoreHoriz fontSize="small" />
-        </IconButton>
-      )}
-      <Menu
-        anchorEl={anchor}
-        open={Boolean(anchor)}
-        onClose={() => setAnchor(null)}
+      <IconButton
+        size="small"
+        aria-label={`More for ${title}`}
+        aria-haspopup="menu"
+        onClick={(event) => menu.openFrom(event.currentTarget)}
       >
-        {link && (
-          <MenuItem
-            onClick={() => {
-              setAnchor(null);
-              navigate(link);
-            }}
-          >
-            {openLabel}
-          </MenuItem>
-        )}
-        {hideable && (
-          <MenuItem
-            onClick={() => {
-              setAnchor(null);
-              onHide(hideable);
-            }}
-          >
-            Hide from library
-          </MenuItem>
-        )}
-      </Menu>
+        <MoreHoriz fontSize="small" />
+      </IconButton>
     </Box>
+  );
+}
+
+/** Everything a playlist row offers, from ⋯ or a right-click */
+export function PlaylistMenu({
+  playlist,
+  state,
+  menu,
+  onPlay,
+  onHide,
+}: {
+  playlist: HomePlaylist;
+  state: PlayState;
+  menu: MenuController;
+  onPlay: (playlist: HomePlaylist) => void;
+  onHide?: (item: HiddenItem) => void;
+}) {
+  const navigate = useNavigate();
+  const act = (action: () => void) => () => {
+    menu.close();
+    action();
+  };
+  return (
+    <Menu {...menu.menuProps}>
+      <MenuItem
+        disabled={state === "incoming"}
+        onClick={act(() => onPlay(playlist))}
+      >
+        {state === "incoming"
+          ? "Starting…"
+          : state === "live"
+            ? "Pause"
+            : state === "paused"
+              ? "Resume"
+              : "Play"}
+      </MenuItem>
+      <MenuItem onClick={act(() => navigate(playlist.link))}>
+        Open playlist
+      </MenuItem>
+      {playlist.hideable && onHide && (
+        <MenuItem onClick={act(() => onHide(playlist.hideable))}>
+          Hide from library
+        </MenuItem>
+      )}
+    </Menu>
+  );
+}
+
+function FolderMenu({
+  folder,
+  open,
+  menu,
+  onToggle,
+  onHide,
+}: {
+  folder: HomeFolder;
+  open: boolean;
+  menu: MenuController;
+  onToggle: (folderId: string) => void;
+  onHide: (item: HiddenItem) => void;
+}) {
+  const navigate = useNavigate();
+  const act = (action: () => void) => () => {
+    menu.close();
+    action();
+  };
+  return (
+    <Menu {...menu.menuProps}>
+      <MenuItem onClick={act(() => onToggle(folder.id))}>
+        {open ? "Collapse" : "Expand"}
+      </MenuItem>
+      {folder.link && (
+        <MenuItem onClick={act(() => navigate(folder.link))}>
+          Open folder
+        </MenuItem>
+      )}
+      {folder.hideable && (
+        <MenuItem onClick={act(() => onHide(folder.hideable))}>
+          Hide from library
+        </MenuItem>
+      )}
+    </Menu>
   );
 }
 
@@ -191,9 +223,11 @@ function ListPlaylist({
   ...props
 }: ViewProps & { playlist: HomePlaylist; level: number }) {
   const state = props.stateOf(playlist.key);
+  const menu = useMenu();
   return (
     <Box
       role="listitem"
+      onContextMenu={menu.onContextMenu}
       sx={[
         {
           position: "relative",
@@ -253,10 +287,12 @@ function ListPlaylist({
       <Box sx={{ textAlign: "right", pointerEvents: "none" }}>
         <Status state={state} />
       </Box>
-      <NodeActions
-        title={playlist.title}
-        link={playlist.link}
-        hideable={playlist.hideable}
+      <NodeActions title={playlist.title} link={playlist.link} menu={menu} />
+      <PlaylistMenu
+        playlist={playlist}
+        state={state}
+        menu={menu}
+        onPlay={props.onPlay}
         onHide={props.onHide}
       />
     </Box>
@@ -272,6 +308,7 @@ function ListFolder({
   const inner = folderState(folder.keys, props.stateOf);
   const shown = open ? "idle" : inner;
   const top = level === 0;
+  const menu = useMenu();
   return (
     <Box
       component="section"
@@ -279,6 +316,7 @@ function ListFolder({
       sx={top ? { py: 0.5, borderBottom: `1px solid ${ink.rule}` } : undefined}
     >
       <Box
+        onContextMenu={menu.onContextMenu}
         sx={[
           {
             position: "relative",
@@ -347,9 +385,15 @@ function ListFolder({
         <NodeActions
           title={folder.name}
           link={folder.link}
-          hideable={folder.hideable}
           folder
           showOpen={false}
+          menu={menu}
+        />
+        <FolderMenu
+          folder={folder}
+          open={open}
+          menu={menu}
+          onToggle={props.onToggle}
           onHide={props.onHide}
         />
       </Box>
@@ -420,8 +464,10 @@ function PlaylistCard({
   const state = props.stateOf(playlist.key);
   const wash = STATE_WASH[state];
   const color = STATE_COLOR[state];
+  const menu = useMenu();
   return (
     <Box
+      onContextMenu={menu.onContextMenu}
       sx={[
         {
           position: "relative",
@@ -496,17 +542,23 @@ function PlaylistCard({
       <Box sx={{ position: "absolute", top: 12, right: 12 }}>
         <Box
           sx={{ bgcolor: "rgba(10, 15, 24, 0.85)", borderRadius: 1 }}
-          className="row-reveal"
+          className={menu.open ? "row-reveal is-open" : "row-reveal"}
         >
           <NodeActions
             title={playlist.title}
             link={playlist.link}
-            hideable={playlist.hideable}
-            onHide={props.onHide}
             showOpen={false}
+            menu={menu}
           />
         </Box>
       </Box>
+      <PlaylistMenu
+        playlist={playlist}
+        state={state}
+        menu={menu}
+        onPlay={props.onPlay}
+        onHide={props.onHide}
+      />
     </Box>
   );
 }
@@ -566,6 +618,7 @@ function GridSection({
   const open = props.isOpen(folder.id);
   const inner = folderState(folder.keys, props.stateOf);
   const top = depth === 0;
+  const menu = useMenu();
   return (
     <Box
       component="section"
@@ -580,7 +633,10 @@ function GridSection({
           : undefined
       }
     >
-      <Box sx={[{ display: "flex", alignItems: "center", gap: 0.5 }, revealSx]}>
+      <Box
+        onContextMenu={menu.onContextMenu}
+        sx={[{ display: "flex", alignItems: "center", gap: 0.5 }, revealSx]}
+      >
         <ButtonBase
           onClick={() => props.onToggle(folder.id)}
           aria-expanded={open}
@@ -637,8 +693,15 @@ function GridSection({
         <NodeActions
           title={folder.name}
           link={folder.link}
-          hideable={folder.hideable}
           folder
+          showOpen={false}
+          menu={menu}
+        />
+        <FolderMenu
+          folder={folder}
+          open={open}
+          menu={menu}
+          onToggle={props.onToggle}
           onHide={props.onHide}
         />
       </Box>
@@ -675,9 +738,13 @@ function ColumnPlaylist({
   ...props
 }: ViewProps & { playlist: HomePlaylist; level: number }) {
   const state = props.stateOf(playlist.key);
+  const menu = useMenu();
   return (
+    <>
     <ButtonBase
       onClick={() => props.onPlay(playlist)}
+      onContextMenu={menu.onContextMenu}
+      aria-haspopup="menu"
       aria-label={`${state === "live" ? "Pause" : "Play"} ${playlist.title}`}
       aria-busy={state === "incoming"}
       sx={[
@@ -703,6 +770,14 @@ function ColumnPlaylist({
         {playlist.title}
       </Typography>
     </ButtonBase>
+      <PlaylistMenu
+        playlist={playlist}
+        state={state}
+        menu={menu}
+        onPlay={props.onPlay}
+        onHide={props.onHide}
+      />
+    </>
   );
 }
 
@@ -714,10 +789,12 @@ function ColumnFolder({
   const open = props.isOpen(folder.id);
   const inner = folderState(folder.keys, props.stateOf);
   const shown = open ? "idle" : inner;
+  const menu = useMenu();
   return (
     <Box>
       <ButtonBase
         onClick={() => props.onToggle(folder.id)}
+        onContextMenu={menu.onContextMenu}
         aria-expanded={open}
         sx={{
           width: "100%",
@@ -740,6 +817,13 @@ function ColumnFolder({
         </Typography>
         <Lamp state={shown} size={8} hidden={shown === "idle"} />
       </ButtonBase>
+      <FolderMenu
+        folder={folder}
+        open={open}
+        menu={menu}
+        onToggle={props.onToggle}
+        onHide={props.onHide}
+      />
       {open && (
         <Box
           sx={{
@@ -795,14 +879,23 @@ function ColumnNodes({
 function Column({ folder, ...props }: ViewProps & { folder: HomeFolder }) {
   const open = props.isOpen(folder.id);
   const inner = folderState(folder.keys, props.stateOf);
+  const menu = useMenu();
   return (
     <Box
       component="section"
       aria-label={folder.name}
       sx={{ breakInside: "avoid", pb: 2.5 }}
     >
+      <FolderMenu
+        folder={folder}
+        open={open}
+        menu={menu}
+        onToggle={props.onToggle}
+        onHide={props.onHide}
+      />
       <ButtonBase
         onClick={() => props.onToggle(folder.id)}
+        onContextMenu={menu.onContextMenu}
         aria-expanded={open}
         sx={{
           width: "100%",
@@ -899,6 +992,74 @@ function Highlight({ text, query }: { text: string; query: string }) {
   );
 }
 
+function SearchRow({
+  id,
+  playlist,
+  path,
+  query,
+  active,
+  state,
+  onPlay,
+  onHide,
+}: {
+  id: string;
+  playlist: HomePlaylist;
+  path: string[];
+  query: string;
+  active: boolean;
+  state: PlayState;
+  onPlay: (playlist: HomePlaylist) => void;
+  onHide: (item: HiddenItem) => void;
+}) {
+  const menu = useMenu();
+  return (
+    <>
+    <Box
+      id={id}
+      role="option"
+      aria-selected={active}
+      onMouseDown={(event) => event.preventDefault()}
+      onClick={() => onPlay(playlist)}
+      onContextMenu={menu.onContextMenu}
+      sx={[
+        {
+          display: "grid",
+          gridTemplateColumns: "14px minmax(0, 1fr) auto 84px",
+          alignItems: "center",
+          columnGap: 1.25,
+          minHeight: 40,
+          pl: 1.5,
+          pr: 2,
+          borderRadius: 1,
+          cursor: "pointer",
+          outline: active ? `2px solid ${runningLight}` : "none",
+          outlineOffset: -2,
+        },
+        washSx(state),
+      ]}
+    >
+      <Lamp state={state} />
+      <Typography noWrap sx={{ fontWeight: 500 }}>
+        <Highlight text={playlist.title} query={query} />
+      </Typography>
+      <Typography variant="body2" noWrap sx={{ color: ink.textMuted }}>
+        {path.join(" › ")}
+      </Typography>
+      <Box sx={{ textAlign: "right" }}>
+        <Status state={state} />
+      </Box>
+    </Box>
+      <PlaylistMenu
+        playlist={playlist}
+        state={state}
+        menu={menu}
+        onPlay={onPlay}
+        onHide={onHide}
+      />
+    </>
+  );
+}
+
 /** Matches as one flat list with each playlist's folder path */
 export function SearchResults({
   hits,
@@ -907,6 +1068,7 @@ export function SearchResults({
   listId,
   stateOf,
   onPlay,
+  onHide,
 }: {
   hits: SearchHit[];
   query: string;
@@ -915,6 +1077,7 @@ export function SearchResults({
   listId: string;
   stateOf: (key: string) => PlayState;
   onPlay: (playlist: HomePlaylist) => void;
+  onHide: (item: HiddenItem) => void;
 }) {
   if (hits.length === 0) {
     return (
@@ -926,47 +1089,19 @@ export function SearchResults({
   }
   return (
     <Box id={listId} role="listbox" aria-label="Search results" sx={{ pt: 1 }}>
-      {hits.map(({ playlist, path }, index) => {
-        const state = stateOf(playlist.key);
-        return (
-          <Box
-            key={playlist.key}
-            id={`${listId}-${index}`}
-            role="option"
-            aria-selected={index === active}
-            onMouseDown={(event) => event.preventDefault()}
-            onClick={() => onPlay(playlist)}
-            sx={[
-              {
-                display: "grid",
-                gridTemplateColumns: "14px minmax(0, 1fr) auto 84px",
-                alignItems: "center",
-                columnGap: 1.25,
-                minHeight: 40,
-                pl: 1.5,
-                pr: 2,
-                borderRadius: 1,
-                cursor: "pointer",
-                outline:
-                  index === active ? `2px solid ${runningLight}` : "none",
-                outlineOffset: -2,
-              },
-              washSx(state),
-            ]}
-          >
-            <Lamp state={state} />
-            <Typography noWrap sx={{ fontWeight: 500 }}>
-              <Highlight text={playlist.title} query={query} />
-            </Typography>
-            <Typography variant="body2" noWrap sx={{ color: ink.textMuted }}>
-              {path.join(" › ")}
-            </Typography>
-            <Box sx={{ textAlign: "right" }}>
-              <Status state={state} />
-            </Box>
-          </Box>
-        );
-      })}
+      {hits.map(({ playlist, path }, index) => (
+        <SearchRow
+          key={playlist.key}
+          id={`${listId}-${index}`}
+          playlist={playlist}
+          path={path}
+          query={query}
+          active={index === active}
+          state={stateOf(playlist.key)}
+          onPlay={onPlay}
+          onHide={onHide}
+        />
+      ))}
     </Box>
   );
 }

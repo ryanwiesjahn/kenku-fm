@@ -1,73 +1,78 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
+import { useDispatch } from "react-redux";
+
 import Button from "@mui/material/Button";
-import TextField from "@mui/material/TextField";
 import Dialog from "@mui/material/Dialog";
 import DialogActions from "@mui/material/DialogActions";
 import DialogContent from "@mui/material/DialogContent";
 import DialogTitle from "@mui/material/DialogTitle";
+import TextField from "@mui/material/TextField";
 
-import { useDispatch } from "react-redux";
-import { editTrack, Track } from "./playlistsSlice";
 import { AudioSelector } from "../../common/AudioSelector";
+import { editTrack, Track } from "./playlistsSlice";
 
-type TrackSettingsProps = {
-  track: Track;
-  open: boolean;
+/** Change a track's file or name. Nothing changes until Save. */
+export function TrackSettings({
+  track,
+  onClose,
+}: {
+  track: Track | null;
   onClose: () => void;
-};
-
-export function TrackSettings({ track, open, onClose }: TrackSettingsProps) {
+}) {
   const dispatch = useDispatch();
+  const [url, setURL] = useState("");
+  const [title, setTitle] = useState("");
 
-  function handleTitleChange(event: React.ChangeEvent<HTMLInputElement>) {
-    dispatch(editTrack({ id: track.id, title: event.target.value }));
-  }
+  useEffect(() => {
+    if (!track) return;
+    setURL(track.url);
+    setTitle(track.title);
+  }, [track]);
 
-  function handleTitleStringChange(title: string) {
-    dispatch(editTrack({ id: track.id, title }));
-  }
-
-  function handleURLChange(url: string) {
-    dispatch(editTrack({ id: track.id, url }));
-  }
-
-  function handleSubmit(event: React.FormEvent) {
-    event.preventDefault();
-    onClose();
-  }
+  const canSave = Boolean(url.trim() && title.trim());
 
   return (
     <Dialog
-      open={open}
+      open={Boolean(track)}
       onClose={onClose}
-      // Stop key events from propagating to prevent the track drag and drop from stealing the space bar
-      onKeyDown={(e) => e.stopPropagation()}
-      onPointerDown={(e) => e.stopPropagation()}
+      fullWidth
+      maxWidth="sm"
+      // Keep Space and pointer presses away from the track sorting behind it
+      onKeyDown={(event) => event.stopPropagation()}
+      onPointerDown={(event) => event.stopPropagation()}
     >
-      <DialogTitle>Edit Track</DialogTitle>
-      <form onSubmit={handleSubmit}>
-        <DialogContent>
-          <AudioSelector
-            value={track.url}
-            onChange={handleURLChange}
-            onFileName={handleTitleStringChange}
-          />
+      <form
+        onSubmit={(event) => {
+          event.preventDefault();
+          if (!track || !canSave) return;
+          dispatch(editTrack({ id: track.id, url: url.trim(), title: title.trim() }));
+          onClose();
+        }}
+      >
+        <DialogTitle sx={{ fontWeight: 600, fontSize: "1.0625rem" }}>
+          Edit track
+        </DialogTitle>
+        <DialogContent
+          sx={{ display: "flex", flexDirection: "column", gap: 2.5, pt: "8px !important" }}
+        >
+          <AudioSelector value={url} onChange={setURL} onFileName={setTitle} />
           <TextField
-            margin="dense"
-            id="name"
             label="Name"
+            size="small"
             fullWidth
-            variant="standard"
             autoComplete="off"
-            InputLabelProps={{
-              shrink: true,
-            }}
-            value={track.title}
-            onChange={handleTitleChange}
+            value={title}
+            onChange={(event) => setTitle(event.target.value)}
+            slotProps={{ inputLabel: { shrink: true } }}
           />
         </DialogContent>
-        <DialogActions>
-          <Button type="submit">Done</Button>
+        <DialogActions sx={{ px: 3, pb: 2.5 }}>
+          <Button variant="outlined" onClick={onClose}>
+            Cancel
+          </Button>
+          <Button variant="contained" type="submit" disabled={!canSave}>
+            Save
+          </Button>
         </DialogActions>
       </form>
     </Dialog>

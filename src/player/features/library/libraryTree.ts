@@ -9,6 +9,7 @@ import {
   LibraryNode,
   useSpotifyLibrary,
 } from "../spotify/SpotifyLibraryProvider";
+import { plural } from "../../common/page";
 import { PlaySource, sourceKey } from "./source";
 
 export type HomePlaylist = {
@@ -41,8 +42,6 @@ export type HomeNode = HomePlaylist | HomeFolder;
 /** The section holding Kenku's own playlists, after the Spotify library */
 export const LOCAL_FOLDER_ID = "local";
 
-const plural = (count: number, word: string) =>
-  `${count} ${word}${count === 1 ? "" : "s"}`;
 
 /**
  * A folder emoji at the start of a name ("📁 Combat") would sit next to the
@@ -67,7 +66,6 @@ function fromSpotify(nodes: LibraryNode[]): HomeNode[] {
         keys: children.flatMap((child) =>
           child.type === "folder" ? child.keys : [child.key]
         ),
-        link: `/spotify/folder/${node.id}`,
         hideable: { type: "folder", id: node.id, name: node.name },
       };
     }

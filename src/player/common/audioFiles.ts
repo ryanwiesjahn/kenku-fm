@@ -60,7 +60,9 @@ function toAudioFile(path: string, name: string): AudioFile {
 }
 
 /** Convert files from an <input type="file"> into audio files sorted by path */
-export function getAudioFilesFromFileList(fileList: FileList): AudioFile[] {
+export function getAudioFilesFromFileList(
+  fileList: FileList | File[],
+): AudioFile[] {
   return Array.from(fileList)
     .filter(isAudioFile)
     .map((file) => ({

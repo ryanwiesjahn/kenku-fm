@@ -48,3 +48,10 @@ export const fontFamily = {
 
 /** Short expo-out for every state change */
 export const easeOut = "cubic-bezier(0.16, 1, 0.3, 1)";
+
+/**
+ * The bottom strip's height, its top rule included: the player bar and the
+ * sidebar's output picker share it so their top edges line up across the
+ * window. The player bar grows past it only when it must wrap.
+ */
+export const bottomBarHeight = 88;

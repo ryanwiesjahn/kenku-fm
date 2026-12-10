@@ -35,6 +35,8 @@ type PlayContextValue = {
   back: () => void;
   /** Most recent first, the current playlist included */
   recent: PlaySource[];
+  /** Empty the Recent strip */
+  clearRecent: () => void;
 };
 
 const PlayContext = createContext<PlayContextValue | null>(null);
@@ -283,6 +285,11 @@ export function PlayProvider({
     // Only a change of playlist counts, not every new render of the same one
   }, [currentKey]);
 
+  const clearRecent = useCallback(() => {
+    localStorage.removeItem(RECENT_KEY);
+    setRecent([]);
+  }, []);
+
   const back = useCallback(() => {
     if (previous) play(previous.source, previous.resume);
   }, [previous, play]);
@@ -306,8 +313,8 @@ export function PlayProvider({
   }, [togglePlaying, back]);
 
   const value = useMemo(
-    () => ({ play, togglePlaying, previous, back, recent }),
-    [play, togglePlaying, previous, back, recent],
+    () => ({ play, togglePlaying, previous, back, recent, clearRecent }),
+    [play, togglePlaying, previous, back, recent, clearRecent],
   );
 
   return <PlayContext.Provider value={value}>{children}</PlayContext.Provider>;

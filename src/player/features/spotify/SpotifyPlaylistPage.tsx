@@ -121,7 +121,7 @@ export function SpotifyPlaylistPage() {
   const { playback, playing: spotifyPlaying } = useSpotify();
   const [filter, setFilter] = useState("");
   // Which button started the switch, to show its progress on it
-  const [startedWith, setStartedWith] = useState<"play" | "shuffle" | "song">();
+  const [startedWith, setStartedWith] = useState<"play" | "song">();
   const startingWith = controls.incoming ? startedWith : undefined;
   useEffect(() => {
     if (!controls.incoming) setStartedWith(undefined);
@@ -161,14 +161,10 @@ export function SpotifyPlaylistPage() {
   const playable = tracks.filter(
     (track) => !track.is_local && track.is_playable !== false
   );
-  // Start on a real song when the list is loaded, so the player can show
-  // which one is coming
+  // Play always shuffles: start on a random real song when the list is
+  // loaded, so the player can show which one is coming
   function handlePlay() {
     setStartedWith("play");
-    controls.play({ shuffle: false, track: playable[0] });
-  }
-  function handleShuffle() {
-    setStartedWith("shuffle");
     controls.play({
       shuffle: true,
       track: playable[Math.floor(Math.random() * playable.length)],
@@ -238,10 +234,13 @@ export function SpotifyPlaylistPage() {
                   <CircularProgress size={18} thickness={5} color="inherit" />
                 ) : controls.playing ? (
                   <Pause />
-                ) : (
+                ) : controls.isCurrent ? (
                   <PlayArrow />
+                ) : (
+                  <ShuffleIcon />
                 )
               }
+              title={controls.isCurrent ? undefined : "Plays in shuffled order"}
               aria-busy={startingWith === "play"}
               onClick={() =>
                 startingWith
@@ -260,33 +259,6 @@ export function SpotifyPlaylistPage() {
                     ? "Resume"
                     : "Play"}
             </Button>
-            <Tooltip title="Start at a random song and keep shuffling">
-              <span>
-                <Button
-                  variant="outlined"
-                  size="large"
-                  disabled={!controls.ready || !hasSongs}
-                  startIcon={
-                    startingWith === "shuffle" ? (
-                      <CircularProgress size={18} thickness={5} color="inherit" />
-                    ) : (
-                      <ShuffleIcon />
-                    )
-                  }
-                  aria-busy={startingWith === "shuffle"}
-                  onClick={handleShuffle}
-                  sx={{
-                    borderRadius: 6,
-                    px: 3,
-                    ...(startingWith === "shuffle" && {
-                      bgcolor: "rgba(61, 190, 122, 0.12)",
-                    }),
-                  }}
-                >
-                  {startingWith === "shuffle" ? "Shuffling…" : "Shuffle"}
-                </Button>
-              </span>
-            </Tooltip>
             <Box sx={{ flexGrow: 1 }} />
             {tracks.length > 0 && (
               <TextField

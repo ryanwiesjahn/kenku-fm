@@ -293,9 +293,9 @@ The window is a 240px sidebar on ink ground (with a 52px title-bar strip on ink 
 - **Columns**: top folders as CSS columns (250px column width, 28px gap), each headed by a 40px folder row over a strong rule, with 34px rows inside.
 - **Search**: replaces the view with one flat list of 40px results (lamp, title, folder path joined by ›, status). Arrow keys move the active result, Enter plays it, Escape clears.
 
-**Player bar.** 12px vertical, 16px / 28px horizontal padding. From 650px it is a grid of now playing (flex: cover, title, subtitle and seek), transport, Back, and from 900px volume (200px), with 24px column gaps. Below 650px it stacks transport and Back over now playing. Playing effects stack above as chips with 8px gaps.
+**Player bar.** 8px vertical, 16px / 28px horizontal padding, at least 88px tall (`bottomBarHeight`, shared with the sidebar's output strip so their top rules line up). Now playing leads with the playlist: lamp + playlist name (700), then the song (secondary) · album (muted), then seek; artists are left out. From 650px it is a grid of now playing (flex: cover and the lines above), transport, Back, and from 900px volume (200px), with 24px column gaps. Below 650px it stacks transport and Back over now playing. Playing effects stack above as chips with 8px gaps.
 
-**Sidebar.** Navigation rows (Library, Local playlists, Effects), then a "Web" heading with a + button, open pages, a rule, and bookmarks. The output picker is docked at the bottom behind a 1px rule and its menu opens upward. Rows are inset 8px from the edges.
+**Sidebar.** Its own panel surface (`ink.panel`, the player bar's colour) with a 1px rule against the pages. Navigation rows (Library, Local playlists, Effects), then a "Web" heading with a + button, open pages, a rule, and bookmarks. The output picker is docked at the bottom in an 88px strip behind a 1px rule and its menu opens upward. Rows are inset 8px from the edges.
 
 **Web pages.** A page bar runs across the top above the page (back, forward, reload, address field, bookmark toggle, close), closed by a 1px rule. Top tabs are gone; open pages live in the sidebar.
 
@@ -423,3 +423,11 @@ Raised-high surface with a rule-strong 1px border, 6px radius. Menus and autocom
 - **Don't** add glow to lamps or use a lamp color decoratively.
 - **Don't** use the running-light blue as a fill or a state color, or the starting cyan as a focus color.
 - **Don't** bring back the old stock-Material recipe: lavender accent, 16px corners on everything, elevation-shadowed cards, gradients over cover art.
+
+## Effects and local playlists
+
+**Effects.** One page: every soundboard is a folding section (Archivo name, "n sounds", lamp when collapsed and something inside plays; collapse persists). Sounds are 76px pads in an auto-fill grid (min 188px, 8px gaps) on a left guide rule. A whole pad fires or stops its sound; playing pads take the go wash and border, a one-shot fills left to right with go-wash-high and shows time left, a loop reads "Loop". Loop, volume (popover slider) and ⋯ reveal on hover. Find a sound with ⌘K, Enter fires the first match. Drop audio on a board to add it, on the page to make a board per folder. Removing a sound offers Undo; deleting a board confirms.
+
+**Local playlists.** A list of 44px rows like the Library (lamp, name, track count, status, open and ⋯ on hover); clicking plays, dragging reorders, dropping files on a row adds them. The playlist page has a sticky header with back, a primary Play that always shuffles (Pause/Resume while it's on), Add tracks and ⋯; tracks are 40px numbered rows whose number becomes the lamp when current. Removing a track offers Undo; deleting a playlist confirms.
+
+**Everywhere.** Right-click opens the same menu as a row's ⋯. Dialogs use outlined fields and change nothing until Save. Undo snackbars sit at the top, clear of the player bar.

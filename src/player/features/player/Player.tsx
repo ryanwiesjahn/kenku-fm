@@ -6,7 +6,7 @@ import LinearProgress from "@mui/material/LinearProgress";
 import { SoundboardPlayer } from "./SoundboardPlayer";
 import { PlaylistPlayer } from "./PlaylistPlayer";
 import { PlayerControls, useNowPlaying } from "./playerControls";
-import { ink, lamp } from "../../../renderer/app/tokens";
+import { bottomBarHeight, ink, lamp } from "../../../renderer/app/tokens";
 
 type PlayerProps = {
   controls: PlayerControls;
@@ -51,8 +51,11 @@ export function Player({ controls, onSoundboardStop }: PlayerProps) {
         zIndex: (theme) => theme.zIndex.appBar,
         display: "flex",
         flexDirection: "column",
+        justifyContent: "center",
+        boxSizing: "border-box",
+        minHeight: bottomBarHeight,
         px: { xs: 2, md: 3.5 },
-        py: 1.5,
+        py: 1,
         bgcolor: ink.panel,
         borderTop: `1px solid ${ink.rule}`,
       }}

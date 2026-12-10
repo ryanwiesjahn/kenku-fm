@@ -28,6 +28,8 @@ import Typography from "@mui/material/Typography";
 import { easeOut, ink, runningLight } from "../../../renderer/app/tokens";
 import { RootState } from "../../app/store";
 import { PLAYER_BAR_SPACE } from "../player/playerBarSpace";
+import { Keycap } from "../../common/page";
+import { useMenu } from "../../common/useMenu";
 import { useStoredState } from "../spotify/SpotifyCommon";
 import {
   HiddenItem,
@@ -38,6 +40,7 @@ import { Lamp, STATE_WASH } from "./Lamp";
 import {
   flattenTree,
   folderIds,
+  HomeNode,
   HomePlaylist,
   useHomeTree,
 } from "./libraryTree";
@@ -45,11 +48,12 @@ import {
   ColumnsView,
   GridView,
   ListView,
+  PlaylistMenu,
   SearchResults,
   ViewProps,
 } from "./LibraryViews";
 import { PlayState, usePlay, usePlayStateOf } from "./PlayProvider";
-import { PlaySource, sourceKey } from "./source";
+import { sourceKey } from "./source";
 
 type HomeView = "list" | "grid" | "columns";
 
@@ -66,31 +70,6 @@ const isView = (value: unknown): value is HomeView =>
   value === "list" || value === "grid" || value === "columns";
 const isStringList = (value: unknown): value is string[] =>
   Array.isArray(value) && value.every((item) => typeof item === "string");
-
-function Keycap({ children }: { children: React.ReactNode }) {
-  return (
-    <Box
-      component="kbd"
-      sx={{
-        display: "inline-flex",
-        alignItems: "center",
-        justifyContent: "center",
-        minWidth: 20,
-        height: 20,
-        px: 0.625,
-        border: `1px solid ${ink.ruleStrong}`,
-        borderBottomWidth: 2,
-        borderRadius: "4px",
-        fontFamily: "inherit",
-        fontSize: "0.6875rem",
-        fontWeight: 500,
-        color: ink.textMuted,
-      }}
-    >
-      {children}
-    </Box>
-  );
-}
 
 /** The home: the whole library to play from, in folders that fold */
 export function LibraryHome() {
@@ -344,9 +323,10 @@ export function LibraryHome() {
       </Box>
 
       <RecentStrip
+        tree={tree}
         stateOf={stateOf}
-        onPlay={(source) => play(source)}
-        onToggle={togglePlaying}
+        onPlay={onPlay}
+        onHide={onHide}
       />
 
       <Notices />
@@ -362,6 +342,7 @@ export function LibraryHome() {
             onPlay(playlist);
             clearSearch();
           }}
+          onHide={onHide}
         />
       ) : view === "grid" ? (
         <GridView {...viewProps} />
@@ -401,53 +382,78 @@ export function LibraryHome() {
 
 /** What's been played lately, the current playlist first */
 function RecentStrip({
+  tree,
   stateOf,
   onPlay,
-  onToggle,
+  onHide,
 }: {
+  tree: HomeNode[];
   stateOf: (key: string) => PlayState;
-  onPlay: (source: PlaySource) => void;
-  onToggle: () => void;
+  onPlay: (playlist: HomePlaylist) => void;
+  onHide: (item: HiddenItem) => void;
 }) {
-  const { recent } = usePlay();
+  const { recent, clearRecent } = usePlay();
   const library = useSpotifyLibrary();
   const playlists = useSelector(
     (state: RootState) => state.playlists.playlists.byId,
   );
+  const inLibrary = useMemo(
+    () =>
+      new Map(
+        flattenTree(tree).map(({ playlist }) => [playlist.key, playlist]),
+      ),
+    [tree],
+  );
 
+  // Hidden playlists drop out of the tree but can still be in Recent
   const items = recent
-    .map((source) => {
-      const title =
-        source.type === "spotify"
-          ? (library.playlistsById[source.playlistId]?.name ?? source.name)
-          : playlists[source.playlistId]?.title;
-      return title ? { source, title, key: sourceKey(source) } : undefined;
+    .map((source): HomePlaylist | undefined => {
+      const key = sourceKey(source);
+      const found = inLibrary.get(key);
+      if (found) return found;
+      if (source.type === "spotify") {
+        const title =
+          library.playlistsById[source.playlistId]?.name ?? source.name;
+        if (!title) return undefined;
+        return {
+          type: "playlist",
+          key,
+          source,
+          title,
+          detail: "Spotify",
+          link: `/spotify/playlist/${source.playlistId}`,
+        };
+      }
+      const local = playlists[source.playlistId];
+      if (!local) return undefined;
+      return {
+        type: "playlist",
+        key,
+        source,
+        title: local.title,
+        detail: "",
+        link: `/playlists/${local.id}`,
+      };
     })
-    .filter(
-      (item): item is { source: PlaySource; title: string; key: string } =>
-        Boolean(item),
-    );
+    .filter((item): item is HomePlaylist => Boolean(item));
 
   if (items.length === 0) return null;
 
   return (
     <Box
-      component="nav"
-      aria-label="Recently played"
       sx={{
         display: "flex",
         alignItems: "center",
-        gap: 0.75,
+        gap: 1,
         py: 1.75,
         borderBottom: `1px solid ${ink.rule}`,
-        overflowX: "auto",
       }}
     >
       <Typography
         component="span"
+        id="recent-label"
         sx={{
           flexShrink: 0,
-          mr: 0.75,
           fontSize: "0.6875rem",
           fontWeight: 700,
           lineHeight: 1,
@@ -458,45 +464,96 @@ function RecentStrip({
       >
         Recent
       </Typography>
-      {items.map(({ source, title, key }) => {
-        const state = stateOf(key);
-        const wash = STATE_WASH[state];
-        return (
-          <ButtonBase
-            key={key}
-            onClick={() => {
-              if (state === "incoming") return;
-              if (state === "live" || state === "paused") onToggle();
-              else onPlay(source);
-            }}
-            sx={{
-              flexShrink: 0,
-              gap: 1,
-              height: 32,
-              pl: 1.25,
-              pr: 1.5,
-              border: `1px solid ${wash ? "transparent" : ink.rule}`,
-              borderRadius: 1,
-              bgcolor: wash ?? ink.raised,
-              fontSize: "0.8125rem",
-              fontWeight: 600,
-              transition: `background-color 150ms ${easeOut}, border-color 150ms ${easeOut}`,
-              "&:hover": {
-                bgcolor: wash ?? ink.raisedHigh,
-                borderColor: wash ? "transparent" : ink.ruleStrong,
-              },
-              "&.Mui-focusVisible": {
-                outline: `2px solid ${runningLight}`,
-                outlineOffset: 2,
-              },
-            }}
-          >
-            <Lamp state={state} size={8} />
-            {title}
-          </ButtonBase>
-        );
-      })}
+      <Box
+        component="nav"
+        aria-labelledby="recent-label"
+        sx={{
+          flex: 1,
+          minWidth: 0,
+          display: "flex",
+          alignItems: "center",
+          gap: 0.75,
+          overflowX: "auto",
+          scrollbarWidth: "none",
+          // Fade the chips out under the Clear button rather than cut them
+          maskImage:
+            "linear-gradient(to right, black calc(100% - 24px), transparent)",
+          pr: 3,
+        }}
+      >
+        {items.map((playlist) => (
+          <RecentChip
+            key={playlist.key}
+            playlist={playlist}
+            state={stateOf(playlist.key)}
+            onPlay={onPlay}
+            onHide={onHide}
+          />
+        ))}
+      </Box>
+      <Button
+        size="small"
+        onClick={clearRecent}
+        sx={{ flexShrink: 0, color: ink.textSecondary, minWidth: 0, px: 1.25 }}
+      >
+        Clear
+      </Button>
     </Box>
+  );
+}
+
+function RecentChip({
+  playlist,
+  state,
+  onPlay,
+  onHide,
+}: {
+  playlist: HomePlaylist;
+  state: PlayState;
+  onPlay: (playlist: HomePlaylist) => void;
+  onHide: (item: HiddenItem) => void;
+}) {
+  const menu = useMenu();
+  const wash = STATE_WASH[state];
+  return (
+    <>
+      <ButtonBase
+        onClick={() => onPlay(playlist)}
+        onContextMenu={menu.onContextMenu}
+        aria-busy={state === "incoming"}
+        sx={{
+          flexShrink: 0,
+          gap: 1,
+          height: 32,
+          pl: 1.25,
+          pr: 1.5,
+          border: `1px solid ${wash ? "transparent" : ink.rule}`,
+          borderRadius: 1,
+          bgcolor: wash ?? ink.raised,
+          fontSize: "0.8125rem",
+          fontWeight: 600,
+          transition: `background-color 150ms ${easeOut}, border-color 150ms ${easeOut}`,
+          "&:hover": {
+            bgcolor: wash ?? ink.raisedHigh,
+            borderColor: wash ? "transparent" : ink.ruleStrong,
+          },
+          "&.Mui-focusVisible": {
+            outline: `2px solid ${runningLight}`,
+            outlineOffset: -2,
+          },
+        }}
+      >
+        <Lamp state={state} size={8} />
+        {playlist.title}
+      </ButtonBase>
+      <PlaylistMenu
+        playlist={playlist}
+        state={state}
+        menu={menu}
+        onPlay={onPlay}
+        onHide={onHide}
+      />
+    </>
   );
 }
 

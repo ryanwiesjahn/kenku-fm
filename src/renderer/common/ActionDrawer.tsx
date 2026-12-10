@@ -40,7 +40,9 @@ export function ActionDrawer() {
             boxSizing: "border-box",
             width: drawerWidth,
             border: "none",
-            bgcolor: "background.default",
+            // Its own surface, ruled off from the pages beside it
+            borderRight: `1px solid ${ink.rule}`,
+            bgcolor: ink.panel,
             overflowY: "initial",
           },
         }}
@@ -49,7 +51,7 @@ export function ActionDrawer() {
         <Toolbar
           sx={{
             justifyContent: showWindowControls ? "space-between" : "end",
-            bgcolor: "background.paper",
+            bgcolor: ink.panel,
             px: 1,
             WebkitAppRegion: "drag",
             minHeight: "52px",

@@ -20,8 +20,7 @@ import "../../renderer/app/App.css";
 import { LibraryHome } from "../features/library/LibraryHome";
 import { PlayProvider } from "../features/library/PlayProvider";
 import { ShellNavigation } from "./ShellNavigation";
-import { Soundboards } from "../features/soundboards/Soundboards";
-import { Soundboard } from "../features/soundboards/Soundboard";
+import { Effects } from "../features/soundboards/Effects";
 import { useSoundboardPlayback } from "../features/soundboards/useSoundboardPlayback";
 import { SoundboardRemote } from "../features/soundboards/SoundboardRemote";
 import { SoundboardPlaybackSync } from "../features/soundboards/SoundboardPlaybackSync";
@@ -76,7 +75,7 @@ function AppContent({ onError }: { onError: (message: string) => void }) {
         <Route path="/" element={<LibraryHome />} />
         <Route
           path="playlists"
-          element={<Playlists onPlay={playlist.play} />}
+          element={<Playlists />}
         />
         <Route
           path="playlists/:playlistId"
@@ -85,13 +84,11 @@ function AppContent({ onError }: { onError: (message: string) => void }) {
         <Route path="spotify/*" element={<Spotify onError={onError} />} />
         <Route
           path="soundboards"
-          element={<Soundboards onPlay={soundboard.play} />}
+          element={<Effects onPlay={soundboard.play} onStop={soundboard.stop} />}
         />
         <Route
           path="soundboards/:soundboardId"
-          element={
-            <Soundboard onPlay={soundboard.play} onStop={soundboard.stop} />
-          }
+          element={<Effects onPlay={soundboard.play} onStop={soundboard.stop} />}
         />
       </Routes>
       <Player controls={controls} onSoundboardStop={soundboard.stop} />

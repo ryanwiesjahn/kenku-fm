@@ -7,7 +7,7 @@ import DialogActions from "@mui/material/DialogActions";
 import DialogContent from "@mui/material/DialogContent";
 import DialogTitle from "@mui/material/DialogTitle";
 import IconButton from "@mui/material/IconButton";
-import Stack from "@mui/material/Stack";
+import InputBase from "@mui/material/InputBase";
 import Typography from "@mui/material/Typography";
 import Remove from "@mui/icons-material/CloseRounded";
 import FileIcon from "@mui/icons-material/AudioFileRounded";
@@ -24,6 +24,8 @@ import {
   getDroppedAudioFiles,
 } from "../../common/audioFiles";
 import { cleanFileName, getDropURL } from "../../../renderer/common/drop";
+import { ink, lamp } from "../../../renderer/app/tokens";
+import { plural } from "../../common/page";
 
 type TrackAddProps = {
   playlistId: string;
@@ -189,50 +191,59 @@ export function TrackAdd({ playlistId, open, onClose }: TrackAddProps) {
   }
 
   return (
-    <Dialog open={open} onClose={onClose} fullWidth maxWidth="sm">
-      <DialogTitle>Add Tracks</DialogTitle>
+    <Dialog
+      open={open}
+      onClose={onClose}
+      fullWidth
+      maxWidth="sm"
+      // Keep Space and pointer presses away from the track sorting behind it
+      onKeyDown={(event) => event.stopPropagation()}
+      onPointerDown={(event) => event.stopPropagation()}
+    >
       <form onSubmit={handleSubmit}>
-        <DialogContent>
+        <DialogTitle sx={{ fontWeight: 600, fontSize: "1.0625rem" }}>
+          Add tracks
+        </DialogTitle>
+        <DialogContent
+          sx={{ display: "flex", flexDirection: "column", gap: 2, pt: "8px !important" }}
+        >
           <Box
             onDragEnter={handleDragEnter}
             onDragLeave={handleDragLeave}
             onDragOver={handleDragOver}
             onDrop={handleDrop}
             sx={{
-              p: 2,
-              mb: 1,
+              display: "flex",
+              alignItems: "center",
+              gap: 1,
+              flexWrap: "wrap",
+              p: 1.5,
               border: "1px dashed",
-              borderColor: isDragging ? "primary.main" : "divider",
+              borderColor: isDragging ? ink.textMuted : ink.ruleStrong,
               borderRadius: 1,
-              bgcolor: isDragging ? "action.hover" : undefined,
-              textAlign: "center",
+              bgcolor: isDragging ? ink.raised : "transparent",
             }}
           >
-            <Typography
-              variant="caption"
-              component="p"
-              sx={{ mb: 1, pointerEvents: "none" }}
+            <Button
+              variant="outlined"
+              startIcon={<FileIcon />}
+              onClick={() => fileInputRef.current?.click()}
             >
-              {isDragging
-                ? "Drop the tracks here..."
-                : "Drag and drop audio files or folders here"}
+              Choose files
+            </Button>
+            <Button
+              variant="outlined"
+              startIcon={<FolderIcon />}
+              onClick={() => folderInputRef.current?.click()}
+            >
+              Choose a folder
+            </Button>
+            <Typography
+              variant="body2"
+              sx={{ color: ink.textSecondary, pointerEvents: "none", ml: 0.5 }}
+            >
+              {isDragging ? "Drop to add them" : "or drop files and folders here"}
             </Typography>
-            <Stack direction="row" spacing={1} justifyContent="center">
-              <Button
-                size="small"
-                startIcon={<FileIcon />}
-                onClick={() => fileInputRef.current?.click()}
-              >
-                Select Files
-              </Button>
-              <Button
-                size="small"
-                startIcon={<FolderIcon />}
-                onClick={() => folderInputRef.current?.click()}
-              >
-                Select Folder
-              </Button>
-            </Stack>
             <input
               ref={fileInputRef}
               type="file"
@@ -250,58 +261,54 @@ export function TrackAdd({ playlistId, open, onClose }: TrackAddProps) {
               {...folderInputProps}
             />
           </Box>
-          <Stack direction="row" alignItems="flex-end" spacing={1}>
+          <Box sx={{ display: "flex", gap: 1 }}>
             <TextField
-              margin="dense"
-              id="url"
-              label="Or add from URL"
-              placeholder="https://..."
+              label="Or add from a URL"
+              placeholder="https://…"
+              size="small"
               fullWidth
-              variant="standard"
               autoComplete="off"
-              InputLabelProps={{
-                shrink: true,
-              }}
               value={url}
               onChange={(event) => setURL(event.target.value)}
               onKeyDown={handleURLKeyDown}
               onDrop={handleURLDrop}
+              slotProps={{ inputLabel: { shrink: true } }}
             />
             <Button
-              size="small"
+              variant="outlined"
               disabled={!pendingURL}
               onClick={handleAddURL}
-              sx={{ mb: 1 }}
+              sx={{ flexShrink: 0, height: 40 }}
             >
-              Add
+              Add URL
             </Button>
-          </Stack>
+          </Box>
           {tracks.length > 0 && (
-            <Box sx={{ mt: 2 }}>
-              <Stack
-                direction="row"
-                justifyContent="space-between"
-                alignItems="center"
+            <Box>
+              <Box
+                sx={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  pb: 0.5,
+                  borderBottom: `1px solid ${ink.rule}`,
+                }}
               >
-                <Typography variant="subtitle2">
-                  {tracks.length} {tracks.length === 1 ? "track" : "tracks"}
+                <Typography variant="body2" sx={{ color: ink.textSecondary, fontWeight: 500 }}>
+                  {plural(tracks.length, "track")} to add. Names can be changed here.
                 </Typography>
                 <Button size="small" onClick={() => setTracks([])}>
                   Clear
                 </Button>
-              </Stack>
-              <Box sx={{ maxHeight: 280, overflowY: "auto", pr: 1 }}>
+              </Box>
+              <Box sx={{ maxHeight: 280, overflowY: "auto", py: 0.5 }}>
                 {tracks.map((track) => (
-                  <Stack
+                  <Box
                     key={track.id}
-                    direction="row"
-                    alignItems="center"
-                    spacing={1}
+                    sx={{ display: "flex", alignItems: "center", gap: 0.5 }}
                   >
-                    <TextField
-                      margin="dense"
+                    <InputBase
                       fullWidth
-                      variant="standard"
                       autoComplete="off"
                       value={track.title}
                       error={!track.title.trim()}
@@ -310,24 +317,35 @@ export function TrackAdd({ playlistId, open, onClose }: TrackAddProps) {
                       }
                       inputProps={{ "aria-label": "Track name" }}
                       title={safeDecode(track.url)}
+                      sx={{
+                        fontSize: "0.875rem",
+                        px: 1,
+                        height: 34,
+                        borderRadius: "4px",
+                        "&:hover": { bgcolor: ink.raised },
+                        "&.Mui-focused": { bgcolor: ink.raised, outline: `1px solid ${ink.ruleStrong}` },
+                        "&.Mui-error": { outline: `1px solid ${lamp.stop}` },
+                      }}
                     />
                     <IconButton
                       size="small"
-                      aria-label="Remove track"
+                      aria-label={`Don't add ${track.title}`}
                       onClick={() => handleRemove(track.id)}
                     >
                       <Remove fontSize="small" />
                     </IconButton>
-                  </Stack>
+                  </Box>
                 ))}
               </Box>
             </Box>
           )}
         </DialogContent>
-        <DialogActions>
-          <Button onClick={onClose}>Cancel</Button>
-          <Button disabled={!canSubmit} type="submit">
-            {toAdd.length > 1 ? `Add ${toAdd.length} Tracks` : "Add"}
+        <DialogActions sx={{ px: 3, pb: 2.5 }}>
+          <Button variant="outlined" onClick={onClose}>
+            Cancel
+          </Button>
+          <Button variant="contained" disabled={!canSubmit} type="submit">
+            {toAdd.length > 1 ? `Add ${toAdd.length} tracks` : "Add track"}
           </Button>
         </DialogActions>
       </form>
