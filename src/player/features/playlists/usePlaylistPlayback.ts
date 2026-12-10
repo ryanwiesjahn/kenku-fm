@@ -6,6 +6,7 @@ import { RootState } from "../../app/store";
 import {
   playPause,
   playTrack,
+  setIncoming,
   updatePlayback,
   updateQueue,
   stopTrack,
@@ -53,6 +54,9 @@ export function usePlaylistPlayback(onError: (message: string) => void) {
         removePrevTrack();
         onError(`Unable to play track: ${track.title}`);
       }
+
+      // Show what's coming while it loads and the previous track fades out
+      dispatch(setIncoming({ trackId: track.id }));
 
       try {
         const howl = new Howl({
@@ -153,6 +157,7 @@ export function usePlaylistPlayback(onError: (message: string) => void) {
   }, []);
 
   const stop = useCallback(() => {
+    dispatch(setIncoming(undefined));
     dispatch(playPause(false));
     dispatch(updatePlayback(0));
     trackRef.current?.stop();

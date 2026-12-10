@@ -1,7 +1,8 @@
-import { BrowserWindow, ipcMain } from "electron";
-import Store from "electron-store";
-import http from "http";
-import crypto from "crypto";
+import { ipcMain } from "electron";
+
+import type { SpotifyFolders } from "../../types/spotify";
+import { spotifyAuthorize, SpotifyTokens } from "./spotifyOAuth";
+import { fetchSpotifyRootlist, SpotifyRootlistError } from "./spotifyRootlist";
 
 // Spotify only accepts loopback IP literals (not "localhost") for http redirect
 // URIs, and the URI must match the one registered on the Spotify app exactly,
@@ -22,35 +23,38 @@ const SCOPES = [
   "playlist-read-collaborative",
 ];
 
-type SpotifyAuth = {
-  clientId?: string;
-  refreshToken?: string;
-};
-
-const store = new Store<{ spotify: SpotifyAuth }>();
-
-function base64Url(buffer: Buffer) {
-  return buffer
-    .toString("base64")
-    .replace(/\+/g, "-")
-    .replace(/\//g, "_")
-    .replace(/=+$/, "");
-}
+/**
+ * The Web API has no playlist folders, so folders come from the private API
+ * Spotify's own apps use, which only accepts tokens issued to those apps. This
+ * is the Spotify desktop app's client id and a redirect URI registered for it
+ * (the same ones librespot based clients use). It's a separate, opt-in login
+ * used for nothing but reading the folders.
+ */
+const FOLDERS_CLIENT_ID = "65b708073fc0480ea92a077233ca87bd";
+const FOLDERS_REDIRECT_URI = "http://127.0.0.1:8989/login";
+const FOLDERS_SCOPES = [
+  "playlist-read-private",
+  "playlist-read-collaborative",
+  "user-library-read",
+  "user-read-private",
+];
 
 /**
- * Handles Spotify OAuth (authorization code + PKCE) for the Kenku Player.
- * Tokens stay in the main process; the player asks for a fresh access token
- * whenever the Web Playback SDK or a Web API call needs one.
+ * Handles Spotify logins for the Kenku Player. Tokens stay in the main
+ * process; the player asks for a fresh access token whenever the Web Playback
+ * SDK or a Web API call needs one.
  */
 export class SpotifyManager {
-  private accessToken?: string;
-  private accessTokenExpiresAt = 0;
-  private refreshing?: Promise<string | null>;
+  private player = new SpotifyTokens("spotify");
+  private folders = new SpotifyTokens("spotifyFolders");
 
   constructor() {
     ipcMain.handle("SPOTIFY_LOGIN", this._handleLogin);
     ipcMain.handle("SPOTIFY_LOGOUT", this._handleLogout);
-    ipcMain.handle("SPOTIFY_GET_ACCESS_TOKEN", this._handleGetAccessToken);
+    ipcMain.handle("SPOTIFY_GET_ACCESS_TOKEN", this.player.getAccessToken);
+    ipcMain.handle("SPOTIFY_FOLDERS_LOGIN", this._handleFoldersLogin);
+    ipcMain.handle("SPOTIFY_FOLDERS_LOGOUT", this._handleFoldersLogout);
+    ipcMain.handle("SPOTIFY_FOLDERS_GET", this._handleFoldersGet);
     ipcMain.on("SPOTIFY_GET_CLIENT_ID", this._handleGetClientId);
     ipcMain.on("SPOTIFY_GET_REDIRECT_URI", this._handleGetRedirectUri);
   }
@@ -59,13 +63,16 @@ export class SpotifyManager {
     ipcMain.removeHandler("SPOTIFY_LOGIN");
     ipcMain.removeHandler("SPOTIFY_LOGOUT");
     ipcMain.removeHandler("SPOTIFY_GET_ACCESS_TOKEN");
+    ipcMain.removeHandler("SPOTIFY_FOLDERS_LOGIN");
+    ipcMain.removeHandler("SPOTIFY_FOLDERS_LOGOUT");
+    ipcMain.removeHandler("SPOTIFY_FOLDERS_GET");
     ipcMain.off("SPOTIFY_GET_CLIENT_ID", this._handleGetClientId);
     ipcMain.off("SPOTIFY_GET_REDIRECT_URI", this._handleGetRedirectUri);
   }
 
   _handleGetClientId = (event: Electron.IpcMainEvent) => {
     event.returnValue =
-      store.get("spotify")?.clientId || process.env.SPOTIFY_CLIENT_ID || "";
+      this.player.stored.clientId || process.env.SPOTIFY_CLIENT_ID || "";
   };
 
   _handleGetRedirectUri = (event: Electron.IpcMainEvent) => {
@@ -73,154 +80,61 @@ export class SpotifyManager {
   };
 
   _handleLogin = async (_: Electron.IpcMainInvokeEvent, clientId: string) => {
-    const code_verifier = base64Url(crypto.randomBytes(64));
-    const code_challenge = base64Url(
-      crypto.createHash("sha256").update(code_verifier).digest()
-    );
-    const state = base64Url(crypto.randomBytes(16));
-
-    const code = await this.authorize(clientId, code_challenge, state);
-
-    const response = await fetch("https://accounts.spotify.com/api/token", {
-      method: "POST",
-      headers: { "Content-Type": "application/x-www-form-urlencoded" },
-      body: new URLSearchParams({
-        grant_type: "authorization_code",
-        code,
-        redirect_uri: SPOTIFY_REDIRECT_URI,
-        client_id: clientId,
-        code_verifier,
-      }),
+    const tokens = await spotifyAuthorize({
+      clientId,
+      redirectUri: SPOTIFY_REDIRECT_URI,
+      scopes: SCOPES,
+      title: "Log in to Spotify",
     });
-    if (!response.ok) {
-      throw new Error(`Spotify token exchange failed: ${await response.text()}`);
-    }
-    const json = await response.json();
-    this.setTokens(json);
-    store.set("spotify", { clientId, refreshToken: json.refresh_token });
+    this.player.save(clientId, tokens);
   };
 
   _handleLogout = async () => {
-    const clientId = store.get("spotify")?.clientId;
-    store.set("spotify", { clientId });
-    this.accessToken = undefined;
-    this.accessTokenExpiresAt = 0;
+    this.player.clear();
+    // Folders belong to the account being logged out of
+    this.folders.clear();
   };
 
-  _handleGetAccessToken = async (): Promise<string | null> => {
-    // Refresh a minute early so the SDK never gets a token about to expire
-    if (this.accessToken && Date.now() < this.accessTokenExpiresAt - 60_000) {
-      return this.accessToken;
-    }
-    if (!this.refreshing) {
-      this.refreshing = this.refresh().finally(() => {
-        this.refreshing = undefined;
-      });
-    }
-    return this.refreshing;
-  };
-
-  private setTokens(json: { access_token: string; expires_in: number }) {
-    this.accessToken = json.access_token;
-    this.accessTokenExpiresAt = Date.now() + json.expires_in * 1000;
-  }
-
-  private async refresh(): Promise<string | null> {
-    const { clientId, refreshToken } = store.get("spotify") || {};
-    if (!clientId || !refreshToken) {
-      return null;
-    }
-    const response = await fetch("https://accounts.spotify.com/api/token", {
-      method: "POST",
-      headers: { "Content-Type": "application/x-www-form-urlencoded" },
-      body: new URLSearchParams({
-        grant_type: "refresh_token",
-        refresh_token: refreshToken,
-        client_id: clientId,
-      }),
+  _handleFoldersLogin = async () => {
+    const tokens = await spotifyAuthorize({
+      clientId: FOLDERS_CLIENT_ID,
+      redirectUri: FOLDERS_REDIRECT_URI,
+      scopes: FOLDERS_SCOPES,
+      title: "Show Spotify folders",
     });
-    if (!response.ok) {
-      // A revoked or expired refresh token means the user has to log in again
-      console.error("Spotify token refresh failed:", await response.text());
-      store.set("spotify", { clientId });
-      return null;
-    }
-    const json = await response.json();
-    this.setTokens(json);
-    // PKCE refresh tokens rotate, so keep the newest one
-    if (json.refresh_token) {
-      store.set("spotify", { clientId, refreshToken: json.refresh_token });
-    }
-    return this.accessToken;
-  }
+    // Don't call the Web API with this token: every tool that borrows the
+    // desktop client ID shares its rate limit there, so it's nearly always
+    // 429. The folders are read from Spotify's own servers instead.
+    this.folders.save(FOLDERS_CLIENT_ID, tokens);
+  };
+
+  _handleFoldersLogout = async () => {
+    this.folders.clear();
+  };
 
   /**
-   * Show Spotify's consent page in a window and wait for it to redirect to
-   * the loopback server with an authorization code.
+   * The folders of the account playing music, as `userId` from the player's
+   * login. Resolves to null when folders aren't set up.
    */
-  private authorize(
-    clientId: string,
-    codeChallenge: string,
-    state: string
-  ): Promise<string> {
-    return new Promise((resolve, reject) => {
-      let settled = false;
-      let authWindow: BrowserWindow | undefined;
-
-      const finish = (error: Error | null, code?: string) => {
-        if (settled) return;
-        settled = true;
-        server.close();
-        if (authWindow && !authWindow.isDestroyed()) {
-          authWindow.close();
-        }
-        error ? reject(error) : resolve(code);
-      };
-
-      const server = http.createServer((req, res) => {
-        const url = new URL(req.url ?? "/", SPOTIFY_REDIRECT_URI);
-        if (url.pathname !== "/callback") {
-          res.writeHead(404).end();
-          return;
-        }
-        res.writeHead(200, { "Content-Type": "text/html" });
-        res.end("<p>Logged in to Spotify. You can close this window.</p>");
-
-        const error = url.searchParams.get("error");
-        const code = url.searchParams.get("code");
-        if (error) {
-          finish(new Error(`Spotify login failed: ${error}`));
-        } else if (url.searchParams.get("state") !== state || !code) {
-          finish(new Error("Spotify login failed: invalid response"));
-        } else {
-          finish(null, code);
-        }
-      });
-
-      server.on("error", (err) => finish(err));
-      server.listen(REDIRECT_PORT, "127.0.0.1", () => {
-        const authorizeUrl = new URL("https://accounts.spotify.com/authorize");
-        authorizeUrl.search = new URLSearchParams({
-          client_id: clientId,
-          response_type: "code",
-          redirect_uri: SPOTIFY_REDIRECT_URI,
-          code_challenge_method: "S256",
-          code_challenge: codeChallenge,
-          scope: SCOPES.join(" "),
-          state,
-        }).toString();
-
-        authWindow = new BrowserWindow({
-          width: 500,
-          height: 750,
-          title: "Log in to Spotify",
-          autoHideMenuBar: true,
-        });
-        authWindow.on("closed", () =>
-          finish(new Error("Spotify login was cancelled"))
-        );
-        authWindow.loadURL(authorizeUrl.toString());
-      });
-    });
-  }
+  _handleFoldersGet = async (
+    _: Electron.IpcMainInvokeEvent,
+    userId: string
+  ): Promise<SpotifyFolders | null> => {
+    const token = await this.folders.getAccessToken();
+    if (!token) {
+      return null;
+    }
+    try {
+      return { status: "ok", tree: await fetchSpotifyRootlist(token, userId) };
+    } catch (e) {
+      // Another account's folders are private to it
+      if (
+        e instanceof SpotifyRootlistError &&
+        (e.status === 403 || e.status === 404)
+      ) {
+        return { status: "wrong-account" };
+      }
+      throw e;
+    }
+  };
 }

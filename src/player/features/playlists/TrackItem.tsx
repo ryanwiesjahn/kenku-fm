@@ -6,6 +6,7 @@ import PlayArrow from "@mui/icons-material/PlayArrowRounded";
 import Pause from "@mui/icons-material/PauseRounded";
 import IconButton from "@mui/material/IconButton";
 import Paper from "@mui/material/Paper";
+import CircularProgress from "@mui/material/CircularProgress";
 
 import MoreVert from "@mui/icons-material/MoreVertRounded";
 import Menu from "@mui/material/Menu";
@@ -15,6 +16,7 @@ import { Track, removeTrack, Playlist } from "./playlistsSlice";
 import { useDispatch, useSelector } from "react-redux";
 import { TrackSettings } from "./TrackSettings";
 import { RootState } from "../../app/store";
+import { incomingRingSx } from "../player/incoming";
 import {
   playPause,
   removeTrackFromQueue,
@@ -35,6 +37,10 @@ export function TrackItem({ track, playlist, onPlay }: TrackItemProps) {
   );
   const playing = useSelector(
     (state: RootState) => state.playlistPlayback.playing && isCurrentTrack,
+  );
+  // Loading or waiting out the previous track's fade
+  const incoming = useSelector(
+    (state: RootState) => state.playlistPlayback.incoming?.trackId === track.id,
   );
   const dispatch = useDispatch();
 
@@ -87,7 +93,10 @@ export function TrackItem({ track, playlist, onPlay }: TrackItemProps) {
           minWidth: 0,
           width: "100%",
           m: 0.5,
-          backgroundColor: "rgba(34, 38, 57, 0.8)",
+          backgroundColor: incoming
+            ? "rgba(187, 153, 255, 0.14)"
+            : "rgba(34, 38, 57, 0.8)",
+          ...(incoming && incomingRingSx),
         }}
       >
         <ListItemButton
@@ -107,13 +116,22 @@ export function TrackItem({ track, playlist, onPlay }: TrackItemProps) {
             }}
             primaryTypographyProps={{
               typography: "body1",
+              color: incoming ? "primary" : undefined,
+              fontWeight: incoming ? 600 : undefined,
             }}
           />
           <IconButton
-            aria-label={playing ? "pause" : "play"}
-            onClick={handlePlayPause}
+            aria-label={incoming ? "starting" : playing ? "pause" : "play"}
+            aria-busy={incoming}
+            onClick={incoming ? undefined : handlePlayPause}
           >
-            {playing ? <Pause /> : <PlayArrow />}
+            {incoming ? (
+              <CircularProgress size={20} thickness={5} />
+            ) : playing ? (
+              <Pause />
+            ) : (
+              <PlayArrow />
+            )}
           </IconButton>
           <IconButton onClick={handleMenuClick}>
             <MoreVert />

@@ -40,6 +40,7 @@ import {
   addSounds,
   moveSoundboard,
 } from "./soundboardsSlice";
+import { PLAYER_BAR_SPACE } from "../player/playerBarSpace";
 
 const WallPaper = styled("div")({
   position: "absolute",
@@ -160,7 +161,7 @@ export function Soundboards({ onPlay }: SoundboardProps) {
           columns={{ xs: 4, sm: 9, md: 12 }}
           sx={{
             px: 2,
-            pb: "248px",
+            pb: PLAYER_BAR_SPACE,
             overflowY: "auto",
             maskImage:
               "linear-gradient(to bottom, transparent, black 16px, black calc(100% - 16px), transparent)",

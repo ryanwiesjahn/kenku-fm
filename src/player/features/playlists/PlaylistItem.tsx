@@ -14,6 +14,8 @@ import { Playlist, Track } from "./playlistsSlice";
 import { useDispatch, useSelector } from "react-redux";
 import { RootState } from "../../app/store";
 import { playPause, startQueue } from "./playlistPlaybackSlice";
+import CircularProgress from "@mui/material/CircularProgress";
+import { incomingRingSx } from "../player/incoming";
 
 type PlaylistItemProps = {
   playlist: Playlist;
@@ -33,6 +35,12 @@ export function PlaylistItem({
       state.playlistPlayback.queue?.playlistId === playlist.id
   );
   const queue = useSelector((state: RootState) => state.playlistPlayback.queue);
+  // Switching to this playlist (or between its tracks)
+  const incoming = useSelector(
+    (state: RootState) =>
+      Boolean(state.playlistPlayback.incoming) &&
+      state.playlistPlayback.queue?.playlistId === playlist.id,
+  );
   const shuffle = useSelector(
     (state: RootState) => state.playlistPlayback.shuffle
   );
@@ -61,7 +69,7 @@ export function PlaylistItem({
   }
 
   return (
-    <Card sx={{ position: "relative" }}>
+    <Card sx={{ position: "relative", ...(incoming && incomingRingSx) }}>
       <CardActionArea onClick={() => onSelect(playlist.id)}>
         <CardMedia
           component="img"
@@ -99,11 +107,14 @@ export function PlaylistItem({
           {playlist.title}
         </Typography>
         <IconButton
-          aria-label="play/pause"
+          aria-label={incoming ? "starting" : "play/pause"}
+          aria-busy={incoming}
           sx={{ pointerEvents: "all" }}
-          onClick={handlePlay}
+          onClick={incoming ? undefined : handlePlay}
         >
-          {playing ? (
+          {incoming ? (
+            <CircularProgress size="2rem" thickness={5} color="inherit" />
+          ) : playing ? (
             <PauseIcon sx={{ fontSize: "2rem" }} />
           ) : (
             <PlayArrowIcon sx={{ fontSize: "2rem" }} />

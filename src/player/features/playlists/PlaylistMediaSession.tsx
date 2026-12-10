@@ -1,68 +1,59 @@
 import React, { useEffect } from "react";
 
-import { useDispatch, useSelector } from "react-redux";
-import { RootState } from "../../app/store";
-import { playPause } from "./playlistPlaybackSlice";
+import { PlayerControls, useNowPlaying } from "../player/playerControls";
 
 type PlaylistMediaSessionProps = {
-  onSeek: (to: number) => void;
-  onNext: () => void;
-  onPrevious: () => void;
-  onStop: () => void;
+  controls: PlayerControls;
 };
 
-export function PlaylistMediaSession({
-  onSeek,
-  onNext,
-  onPrevious,
-  onStop,
-}: PlaylistMediaSessionProps) {
-  const playback = useSelector((state: RootState) => state.playlistPlayback);
-  const dispatch = useDispatch();
+export function PlaylistMediaSession({ controls }: PlaylistMediaSessionProps) {
+  const nowPlaying = useNowPlaying();
 
   // Handle media session actions
   useEffect(() => {
     navigator.mediaSession.setActionHandler("play", () => {
-      dispatch(playPause(true));
+      controls.setPlaying(true);
     });
     navigator.mediaSession.setActionHandler("pause", () => {
-      dispatch(playPause(false));
+      controls.setPlaying(false);
     });
     navigator.mediaSession.setActionHandler("stop", () => {
-      onStop();
+      controls.stop();
     });
     navigator.mediaSession.setActionHandler("seekto", (details) => {
       if (typeof details.seekTime === "number") {
-        onSeek(details.seekTime);
+        controls.seek(details.seekTime);
       }
     });
     navigator.mediaSession.setActionHandler("previoustrack", () => {
-      onPrevious();
+      controls.previous();
     });
     navigator.mediaSession.setActionHandler("nexttrack", () => {
-      onNext();
+      controls.next();
     });
-  }, [onStop, onSeek, onPrevious, onNext]);
+  }, [controls]);
 
-  // Update media sesssion metadata with current track
+  // Update media session metadata with current track
+  const { hasTrack, title, subtitle, artwork, source } = nowPlaying;
   useEffect(() => {
-    if (playback.track) {
+    if (hasTrack && title) {
       navigator.mediaSession.metadata = new MediaMetadata({
-        title: playback.track.title,
+        title,
+        artist: source === "spotify" ? subtitle : undefined,
+        album: source === "kenku" ? subtitle : undefined,
+        artwork: artwork ? [{ src: artwork }] : [],
       });
     } else {
       navigator.mediaSession.metadata = null;
     }
-  }, [playback.track]);
+  }, [hasTrack, title, subtitle, artwork, source]);
 
   // Update media session playback state
   useEffect(() => {
-    if (playback.playing) {
-      navigator.mediaSession.playbackState = "playing";
-    } else {
-      navigator.mediaSession.playbackState = "paused";
-    }
-  }, [playback.playing]);
+    navigator.mediaSession.playbackState = nowPlaying.playing
+      ? "playing"
+      : "paused";
+  }, [nowPlaying.playing]);
 
   return <></>;
 }

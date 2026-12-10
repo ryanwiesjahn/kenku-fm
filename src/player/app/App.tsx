@@ -7,6 +7,7 @@ import Alert from "@mui/material/Alert";
 import { Routes, Route } from "react-router-dom";
 
 import { Player } from "../features/player/Player";
+import { usePlayerControls } from "../features/player/playerControls";
 import { usePlaylistPlayback } from "../features/playlists/usePlaylistPlayback";
 import { PlaylistMediaSession } from "../features/playlists/PlaylistMediaSession";
 import { PlaylistRemote } from "../features/playlists/PlaylistRemote";
@@ -43,11 +44,30 @@ export function App() {
     setErrorMessage(message);
   }, []);
 
-  const playlist = usePlaylistPlayback(handleError);
-  const soundboard = useSoundboardPlayback(handleError);
-
   return (
     <SpotifyProvider onError={handleError}>
+      <AppContent onError={handleError} />
+      <Snackbar
+        open={Boolean(errorMessage)}
+        autoHideDuration={4000}
+        onClose={() => setErrorMessage(undefined)}
+        anchorOrigin={{ vertical: "top", horizontal: "center" }}
+      >
+        <Alert severity="error">{errorMessage}</Alert>
+      </Snackbar>
+    </SpotifyProvider>
+  );
+}
+
+function AppContent({ onError }: { onError: (message: string) => void }) {
+  const playlist = usePlaylistPlayback(onError);
+  const soundboard = useSoundboardPlayback(onError);
+  // The player bar, media keys and remote act on Kenku or Spotify,
+  // whichever was started last
+  const controls = usePlayerControls(playlist);
+
+  return (
+    <>
       <WallPaper />
       <Routes>
         <Route
@@ -64,7 +84,7 @@ export function App() {
           path="playlists/:playlistId"
           element={<Playlist onPlay={playlist.play} />}
         />
-        <Route path="spotify" element={<Spotify onError={handleError} />} />
+        <Route path="spotify/*" element={<Spotify onError={onError} />} />
         <Route
           path="soundboards"
           element={<Soundboards onPlay={soundboard.play} />}
@@ -76,24 +96,9 @@ export function App() {
           }
         />
       </Routes>
-      <Player
-        onPlaylistSeek={playlist.seek}
-        onPlaylistNext={playlist.next}
-        onPlaylistPrevious={playlist.previous}
-        onSoundboardStop={soundboard.stop}
-      />
-      <PlaylistMediaSession
-        onSeek={playlist.seek}
-        onNext={playlist.next}
-        onPrevious={playlist.previous}
-        onStop={playlist.stop}
-      />
-      <PlaylistRemote
-        onPlay={playlist.play}
-        onSeek={playlist.seek}
-        onNext={playlist.next}
-        onPrevious={playlist.previous}
-      />
+      <Player controls={controls} onSoundboardStop={soundboard.stop} />
+      <PlaylistMediaSession controls={controls} />
+      <PlaylistRemote onPlay={playlist.play} controls={controls} />
       <PlaylistPlaybackSync
         onMute={playlist.mute}
         onPauseResume={playlist.pauseResume}
@@ -102,14 +107,6 @@ export function App() {
       <PlaylistTransitionSync />
       <SoundboardRemote onPlay={soundboard.play} onStop={soundboard.stop} />
       <SoundboardPlaybackSync onSync={soundboard.sync} />
-      <Snackbar
-        open={Boolean(errorMessage)}
-        autoHideDuration={4000}
-        onClose={() => setErrorMessage(undefined)}
-        anchorOrigin={{ vertical: "top", horizontal: "center" }}
-      >
-        <Alert severity="error">{errorMessage}</Alert>
-      </Snackbar>
-    </SpotifyProvider>
+    </>
   );
 }

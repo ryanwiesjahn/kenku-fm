@@ -27,6 +27,8 @@ import { Track } from "../playlists/playlistsSlice";
 import { SoundboardAdd } from "../soundboards/SoundboardAdd";
 import { SoundboardItem } from "../soundboards/SoundboardItem";
 import { Sound } from "../soundboards/soundboardsSlice";
+import { SpotifyHomeSection } from "../spotify/SpotifyHomeSection";
+import { PLAYER_BAR_SPACE } from "../player/playerBarSpace";
 
 const PlaylistsLink = React.forwardRef<
   HTMLAnchorElement,
@@ -73,7 +75,7 @@ export function Home({ onPlayTrack, onPlaySound }: HomeProps) {
         flexDirection: "column",
         gap: 2,
         mt: 4,
-        mb: "248px",
+        mb: PLAYER_BAR_SPACE,
       }}
     >
       <Card>
@@ -161,9 +163,12 @@ export function Home({ onPlayTrack, onPlaySound }: HomeProps) {
             </Typography>
             <Box sx={{ flexGrow: 1 }} />
             <Link color="inherit" underline="hover" component={SpotifyLink}>
-              Open
+              See All
             </Link>
           </Stack>
+        </CardContent>
+        <CardContent>
+          <SpotifyHomeSection limit={isSmall ? 4 : 8} />
         </CardContent>
       </Card>
       <PlaylistAdd

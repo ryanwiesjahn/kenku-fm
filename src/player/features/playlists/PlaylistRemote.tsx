@@ -4,8 +4,9 @@ import { Track } from "./playlistsSlice";
 
 import { useDispatch, useSelector } from "react-redux";
 import { RootState } from "../../app/store";
+import { PlayerControls, useNowPlaying } from "../player/playerControls";
+import { useSpotify } from "../spotify/SpotifyProvider";
 import {
-  playPause,
   repeat,
   mute,
   adjustVolume,
@@ -15,17 +16,13 @@ import {
 
 type PlaylistRemoteProps = {
   onPlay: (track: Track) => void;
-  onSeek: (to: number) => void;
-  onNext: () => void;
-  onPrevious: () => void;
+  /** Act on Kenku or Spotify, whichever is in the player bar */
+  controls: PlayerControls;
 };
 
-export function PlaylistRemote({
-  onPlay,
-  onSeek,
-  onNext,
-  onPrevious,
-}: PlaylistRemoteProps) {
+export function PlaylistRemote({ onPlay, controls }: PlaylistRemoteProps) {
+  const nowPlaying = useNowPlaying();
+  const spotify = useSpotify();
   const playlists = useSelector((state: RootState) => state.playlists);
   const playback = useSelector((state: RootState) => state.playlistPlayback);
   const playbackShuffle = useSelector(
@@ -71,6 +68,28 @@ export function PlaylistRemote({
 
   useEffect(() => {
     window.player.on("PLAYER_REMOTE_PLAYLIST_PLAYBACK_REQUEST", () => {
+      if (nowPlaying.source === "spotify") {
+        const spotifyTrack = spotify.playback?.track_window.current_track;
+        window.player.playlistPlaybackReply({
+          playing: nowPlaying.playing,
+          volume: playback.volume,
+          muted: playback.muted,
+          shuffle: playback.shuffle,
+          repeat: playback.repeat,
+          track: spotifyTrack && {
+            id: spotifyTrack.id ?? spotifyTrack.uri,
+            url: spotifyTrack.uri,
+            title: spotifyTrack.name,
+            duration: nowPlaying.duration,
+            progress: nowPlaying.getProgress(),
+          },
+          playlist: spotify.context && {
+            id: spotify.context.playlistId ?? spotify.context.uri,
+            title: spotify.context.name ?? "Spotify",
+          },
+        });
+        return;
+      }
       let track = undefined;
       if (playback.track && playback.playback && playback.queue) {
         track = {
@@ -101,7 +120,7 @@ export function PlaylistRemote({
         "PLAYER_REMOTE_PLAYLIST_PLAYBACK_REQUEST"
       );
     };
-  }, [playback]);
+  }, [playback, nowPlaying, spotify.playback, spotify.context]);
 
   useEffect(() => {
     window.player.on("PLAYER_REMOTE_PLAYLIST_GET_ALL_REQUEST", () => {
@@ -122,42 +141,31 @@ export function PlaylistRemote({
 
   useEffect(() => {
     window.player.on("PLAYER_REMOTE_PLAYLIST_PLAYBACK_PLAY", () => {
-      if (playback.playback) {
-        dispatch(playPause(true));
+      if (nowPlaying.hasTrack) {
+        controls.setPlaying(true);
       }
     });
 
     window.player.on("PLAYER_REMOTE_PLAYLIST_PLAYBACK_PAUSE", () => {
-      if (playback.playback) {
-        dispatch(playPause(false));
+      if (nowPlaying.hasTrack) {
+        controls.setPlaying(false);
       }
     });
 
     window.player.on("PLAYER_REMOTE_PLAYLIST_PLAYBACK_SEEK", (args) => {
       const to = args[0];
-      if (playback.playback) {
+      if (nowPlaying.hasTrack) {
+        // Clamp playback and seek
+        controls.seek(Math.min(Math.max(to, 0), nowPlaying.duration));
       }
     });
 
     return () => {
       window.player.removeAllListeners("PLAYER_REMOTE_PLAYLIST_PLAYBACK_PLAY");
       window.player.removeAllListeners("PLAYER_REMOTE_PLAYLIST_PLAYBACK_PAUSE");
-    };
-  }, [playback]);
-
-  useEffect(() => {
-    window.player.on("PLAYER_REMOTE_PLAYLIST_PLAYBACK_SEEK", (args) => {
-      const to = args[0];
-      if (playback.playback) {
-        // Clamp playback and seek
-        onSeek(Math.min(Math.max(to, 0), playback.playback.duration));
-      }
-    });
-
-    return () => {
       window.player.removeAllListeners("PLAYER_REMOTE_PLAYLIST_PLAYBACK_SEEK");
     };
-  }, [playback, onSeek]);
+  }, [nowPlaying.hasTrack, nowPlaying.duration, controls]);
 
   useEffect(() => {
     window.player.on("PLAYER_REMOTE_PLAYLIST_PLAYBACK_MUTE", (args) => {
@@ -196,17 +204,17 @@ export function PlaylistRemote({
 
   useEffect(() => {
     window.player.on("PLAYER_REMOTE_PLAYLIST_PLAYBACK_NEXT", () => {
-      onNext();
+      controls.next();
     });
 
     return () => {
       window.player.removeAllListeners("PLAYER_REMOTE_PLAYLIST_PLAYBACK_NEXT");
     };
-  }, [onNext]);
+  }, [controls]);
 
   useEffect(() => {
     window.player.on("PLAYER_REMOTE_PLAYLIST_PLAYBACK_PREVIOUS", () => {
-      onPrevious();
+      controls.previous();
     });
 
     return () => {
@@ -214,7 +222,7 @@ export function PlaylistRemote({
         "PLAYER_REMOTE_PLAYLIST_PLAYBACK_PREVIOUS"
       );
     };
-  }, [onPrevious]);
+  }, [controls]);
 
   return <></>;
 }
