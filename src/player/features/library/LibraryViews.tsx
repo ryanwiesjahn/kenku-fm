@@ -18,7 +18,6 @@ import {
   ink,
   runningLight,
 } from "../../../renderer/app/tokens";
-import { Cover } from "../spotify/SpotifyCommon";
 import { HiddenItem } from "../spotify/SpotifyLibraryProvider";
 import { HomeFolder, HomeNode, HomePlaylist } from "./libraryTree";
 import {
@@ -30,6 +29,7 @@ import {
   STATE_WASH_HIGH,
 } from "./Lamp";
 import { PlayState } from "./PlayProvider";
+import { PlaylistTile } from "./PlaylistTile";
 import { MenuController, useMenu } from "../../common/useMenu";
 import { overlayFocus, revealSx, statusSx } from "../../common/page";
 
@@ -509,6 +509,8 @@ function PlaylistCard({
             : `Play ${playlist.title}`
         }
         aria-busy={state === "incoming"}
+        // The full name on hover, for names too long even for two lines
+        title={playlist.title}
         sx={{
           position: "absolute",
           inset: 0,
@@ -517,14 +519,21 @@ function PlaylistCard({
         }}
       />
       <Box sx={{ pointerEvents: "none" }}>
-        <Cover src={playlist.image} radius={0.5} />
+        <PlaylistTile name={playlist.title} />
       </Box>
+      {/* Two lines, so names that differ only at the end, like "Mysterious
+          (Soft)" and "Mysterious (Bold)", can be told apart */}
       <Typography
-        noWrap
         sx={{
           mt: 1.25,
           fontWeight: 600,
           fontSize: "0.875rem",
+          lineHeight: 1.3,
+          display: "-webkit-box",
+          WebkitBoxOrient: "vertical",
+          WebkitLineClamp: 2,
+          overflow: "hidden",
+          overflowWrap: "anywhere",
           pointerEvents: "none",
         }}
       >
