@@ -23,6 +23,7 @@ import {
   trackImage,
 } from "./spotifyApi";
 import { SpotifyLibraryProvider } from "./SpotifyLibraryProvider";
+import { stepToward } from "../playlists/volumeGlide";
 
 /** What a switch is heading to, shown until it starts playing */
 export type SpotifyIncoming = {
@@ -339,10 +340,49 @@ export function SpotifyProvider({
     (state: RootState) => state.playlistPlayback.volume
   );
   const muted = useSelector((state: RootState) => state.playlistPlayback.muted);
+  // Incremented to stop a running glide
+  const glideRef = useRef(0);
+  // Whether a glide is running, a new volume then only changes its target
+  const glidingRef = useRef(false);
+  const prevMutedRef = useRef(muted);
   useEffect(() => {
-    if (!busyRef.current && player) {
-      setVolume(targetVolume()).catch(() => {});
+    const muteChanged = prevMutedRef.current !== muted;
+    prevMutedRef.current = muted;
+    if (busyRef.current || !player) {
+      return;
     }
+    if (muteChanged) {
+      // Muting is instant, only volume changes glide
+      glideRef.current++;
+      glidingRef.current = false;
+      setVolume(targetVolume()).catch(() => {});
+      return;
+    }
+    if (glidingRef.current) {
+      // The running glide reads the target every step, so dragging keeps the
+      // same speed as a click
+      return;
+    }
+    const id = ++glideRef.current;
+    glidingRef.current = true;
+    // A fade or switch that starts takes over the volume, so the glide stops
+    const isCurrent = () => id === glideRef.current && !busyRef.current;
+    (async () => {
+      let last = performance.now();
+      while (isCurrent()) {
+        const now = performance.now();
+        const next = stepToward(volumeRef.current, targetVolume(), now - last);
+        last = now;
+        await setVolume(next);
+        // Check again, the slider may have moved while the step was sent
+        if (next === targetVolume()) break;
+        await sleep(FADE_STEP_MS);
+      }
+    })()
+      .catch(() => {})
+      .finally(() => {
+        if (id === glideRef.current) glidingRef.current = false;
+      });
   }, [volume, muted, player, setVolume, targetVolume]);
 
   /**

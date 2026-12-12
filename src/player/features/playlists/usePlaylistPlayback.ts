@@ -12,6 +12,7 @@ import {
   stopTrack,
 } from "./playlistPlaybackSlice";
 import { Track } from "./playlistsSlice";
+import { GLIDE_STEP_MS, stepToward } from "./volumeGlide";
 
 /** Why a track is being played, each can have fading toggled separately */
 type PlayReason = "manual" | "natural";
@@ -419,11 +420,65 @@ export function usePlaylistPlayback(onError: (message: string) => void) {
     }
   }, []);
 
-  const volume = useCallback((volume: number) => {
-    if (trackRef.current) {
-      trackRef.current.volume(volume);
+  // The volume a glide is heading to, and its timer while one runs
+  const glideTargetRef = useRef(0);
+  const glideTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  const stopGlide = useCallback(() => {
+    if (glideTimerRef.current !== null) {
+      clearInterval(glideTimerRef.current);
+      glideTimerRef.current = null;
     }
   }, []);
+
+  useEffect(() => stopGlide, [stopGlide]);
+
+  const volume = useCallback(
+    (volume: number) => {
+      glideTargetRef.current = volume;
+      const howl = trackRef.current;
+      if (!howl) {
+        return;
+      }
+      // A track fading out to pause keeps fading, resuming fades to the new
+      // volume. A paused track has nothing to glide.
+      if (pausingTracksRef.current.has(howl)) {
+        stopGlide();
+        return;
+      }
+      if (!howl.playing()) {
+        stopGlide();
+        howl.volume(volume);
+        return;
+      }
+      // A glide already running just heads for the new target, so dragging
+      // keeps the same speed as a click
+      if (glideTimerRef.current !== null) {
+        return;
+      }
+      let last = performance.now();
+      glideTimerRef.current = setInterval(() => {
+        // A new track or a pause fade takes over the volume
+        if (
+          trackRef.current !== howl ||
+          pausingTracksRef.current.has(howl) ||
+          !howl.playing()
+        ) {
+          stopGlide();
+          return;
+        }
+        const now = performance.now();
+        const target = glideTargetRef.current;
+        const next = stepToward(howl.volume() as number, target, now - last);
+        last = now;
+        howl.volume(next);
+        if (next === target) {
+          stopGlide();
+        }
+      }, GLIDE_STEP_MS);
+    },
+    [stopGlide],
+  );
 
   return {
     seek,
